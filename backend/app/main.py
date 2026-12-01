@@ -73,3 +73,7 @@ def dashboard():
         }
     finally:
         db.close()
+
+from backend.app.api.semantic import router as semantic_router
+app.include_router(semantic_router)
+

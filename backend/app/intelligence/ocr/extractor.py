@@ -3,15 +3,21 @@ import os
 import shutil
 from pathlib import Path
 
-import fitz
+import pymupdf
 import pytesseract
 from docx import Document
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".png", ".jpg", ".jpeg"}
 
-# Windows installation path, with PATH lookup as a fallback.
+MAX_PDF_PAGES = 100
+MAX_IMAGE_PIXELS = 40_000_000
+MAX_RENDER_PIXELS = 25_000_000
+MIN_NATIVE_TEXT_LENGTH = 30
+OCR_TIMEOUT_SECONDS = 45
+
+# Locate Tesseract without depending on the Windows PATH.
 TESSERACT_CANDIDATES = [
     os.getenv("TESSERACT_CMD"),
     r"C:\Program Files\Tesseract-OCR\tesseract.exe",
@@ -19,96 +25,141 @@ TESSERACT_CANDIDATES = [
     shutil.which("tesseract"),
 ]
 
-for candidate in TESSERACT_CANDIDATES:
-    if candidate and Path(candidate).is_file():
-        pytesseract.pytesseract.tesseract_cmd = str(candidate)
-        break
+
+def _configure_tesseract() -> str:
+    """Find and configure the Tesseract executable when OCR is needed."""
+    for candidate in TESSERACT_CANDIDATES:
+        if not candidate:
+            continue
+
+        executable = Path(candidate).expanduser()
+
+        if executable.is_file():
+            pytesseract.pytesseract.tesseract_cmd = str(executable)
+            return str(executable)
+
+    raise RuntimeError(
+        "Tesseract OCR executable was not found. "
+        "Install Tesseract or set TESSERACT_CMD to its full executable path."
+    )
 
 
 def _run_ocr(image: Image.Image) -> str:
-    """Recognize English text in an image using Tesseract."""
-    executable = Path(pytesseract.pytesseract.tesseract_cmd)
-
-    if not executable.is_file():
-        raise RuntimeError(
-            "Tesseract OCR is not configured. Install Tesseract or set "
-            "the TESSERACT_CMD environment variable."
-        )
+    """Run English OCR on an image."""
+    _configure_tesseract()
 
     try:
         return pytesseract.image_to_string(
             image,
             lang="eng",
-            config="--psm 3",
-            timeout=45,
+            config="--oem 3 --psm 3",
+            timeout=OCR_TIMEOUT_SECONDS,
         ).strip()
-    except RuntimeError as error:
-        raise RuntimeError(
-            "OCR timed out or could not process this image. "
-            "Try a smaller or clearer document."
-        ) from error
+
     except pytesseract.TesseractNotFoundError as error:
         raise RuntimeError(
-            "Tesseract executable could not be launched. "
-            "Check the Tesseract installation path."
+            "Tesseract could not be launched. Check its installation path."
         ) from error
+
+    except pytesseract.TesseractError as error:
+        raise RuntimeError(
+            "Tesseract could not process the image. "
+            "Check that English language data is installed."
+        ) from error
+
+    except RuntimeError as error:
+        raise RuntimeError(
+            "OCR timed out or failed. Try a smaller or clearer document."
+        ) from error
+
+
+def _render_pdf_page(page: pymupdf.Page) -> Image.Image:
+    """Render a PDF page while limiting memory usage."""
+    rect = page.rect
+
+    if rect.width <= 0 or rect.height <= 0:
+        raise ValueError("The PDF contains a page with invalid dimensions.")
+
+    zoom = 2.0
+    estimated_pixels = rect.width * rect.height * zoom * zoom
+
+    if estimated_pixels > MAX_RENDER_PIXELS:
+        zoom = (MAX_RENDER_PIXELS / (rect.width * rect.height)) ** 0.5
+
+    if zoom < 0.25:
+        raise ValueError(
+            "A PDF page is unusually large and cannot be safely rendered."
+        )
+
+    pixmap = page.get_pixmap(
+        matrix=pymupdf.Matrix(zoom, zoom),
+        colorspace=pymupdf.csRGB,
+        alpha=False,
+    )
+
+    if pixmap.width * pixmap.height > MAX_RENDER_PIXELS:
+        raise ValueError("Rendered PDF page exceeds the pixel limit.")
+
+    return Image.frombytes(
+        "RGB",
+        (pixmap.width, pixmap.height),
+        pixmap.samples,
+    )
 
 
 def _extract_pdf(path: Path) -> dict:
-    """Extract native PDF text and OCR scanned pages individually."""
+    """Extract digital PDF text and OCR scanned pages individually."""
     pages = []
     warnings = []
     ocr_page_count = 0
 
     try:
-        with fitz.open(path) as pdf:
-            page_count = len(pdf)
-
-            if page_count == 0:
-                raise ValueError("The PDF contains no pages.")
-
-            if page_count > 100:
-                raise ValueError(
-                    "PDF exceeds the current 100-page processing limit."
-                )
-
-            for index, page in enumerate(pdf):
-                native_text = page.get_text("text").strip()
-
-                if len(native_text) >= 30:
-                    page_text = native_text
-                    method = "digital_pdf"
-                else:
-                    # Render at approximately 144 DPI for OCR.
-                    pixmap = page.get_pixmap(
-                        matrix=fitz.Matrix(2, 2),
-                        alpha=False,
-                    )
-                    image = Image.frombytes(
-                        "RGB",
-                        [pixmap.width, pixmap.height],
-                        pixmap.samples,
-                    )
-
-                    page_text = _run_ocr(image)
-                    method = "tesseract_ocr"
-                    ocr_page_count += 1
-
-                    if not page_text:
-                        warnings.append(
-                            f"Page {index + 1}: OCR did not detect readable text."
-                        )
-
-                pages.append({
-                    "page_number": index + 1,
-                    "text": page_text,
-                    "extraction_method": method,
-                })
-
-    except (fitz.FileDataError, fitz.FileNotFoundError) as error:
+        pdf = pymupdf.open(str(path))
+    except Exception as error:
         raise ValueError(
-            "The PDF could not be opened. It may be damaged or invalid."
+            "The PDF could not be opened. It may be invalid or damaged."
         ) from error
+
+    with pdf:
+        page_count = len(pdf)
+
+        if page_count == 0:
+            raise ValueError("The PDF contains no pages.")
+
+        if page_count > MAX_PDF_PAGES:
+            raise ValueError(
+                f"PDF exceeds the {MAX_PDF_PAGES}-page processing limit."
+            )
+
+        for index, page in enumerate(pdf):
+            native_text = page.get_text("text").strip()
+
+            if len(native_text) >= MIN_NATIVE_TEXT_LENGTH:
+                page_text = native_text
+                method = "digital_pdf"
+
+            else:
+                image = _render_pdf_page(page)
+                ocr_page_count += 1
+
+                page_text = _run_ocr(image)
+                method = "tesseract_ocr"
+
+                # Do not discard native text if OCR returns nothing.
+                if not page_text and native_text:
+                    page_text = native_text
+                    method = "digital_pdf_fallback"
+
+                if not page_text:
+                    warnings.append(
+                        f"Page {index + 1}: No readable text was detected."
+                    )
+
+            pages.append({
+                "page_number": index + 1,
+                "text": page_text,
+                "extraction_method": method,
+            })
 
     combined_text = "\n\n".join(
         page["text"] for page in pages if page["text"]
@@ -116,7 +167,7 @@ def _extract_pdf(path: Path) -> dict:
 
     if ocr_page_count == 0:
         overall_method = "digital_pdf"
-    elif ocr_page_count == len(pages):
+    elif ocr_page_count == page_count:
         overall_method = "scanned_pdf_ocr"
     else:
         overall_method = "mixed_pdf"
@@ -127,7 +178,7 @@ def _extract_pdf(path: Path) -> dict:
     return {
         "text": combined_text,
         "pages": pages,
-        "page_count": len(pages),
+        "page_count": page_count,
         "extraction_method": overall_method,
         "ocr_page_count": ocr_page_count,
         "warnings": warnings,
@@ -135,13 +186,22 @@ def _extract_pdf(path: Path) -> dict:
 
 
 def _extract_docx(path: Path) -> dict:
-    """Extract paragraphs and table contents from a Word document."""
-    document = Document(path)
+    """Extract paragraphs and tables from a Word document."""
+    try:
+        document = Document(str(path))
+    except Exception as error:
+        raise ValueError(
+            "The Word document could not be opened. "
+            "It may be invalid or damaged."
+        ) from error
+
     content = []
 
     for paragraph in document.paragraphs:
-        if paragraph.text.strip():
-            content.append(paragraph.text.strip())
+        value = paragraph.text.strip()
+
+        if value:
+            content.append(value)
 
     for table in document.tables:
         for row in table.rows:
@@ -150,6 +210,7 @@ def _extract_docx(path: Path) -> dict:
                 for cell in row.cells
                 if cell.text.strip()
             ]
+
             if cells:
                 content.append(" | ".join(cells))
 
@@ -172,16 +233,15 @@ def _extract_docx(path: Path) -> dict:
 
 
 def _extract_image(path: Path) -> dict:
-    """Extract text from a supported image using Tesseract."""
+    """Extract text from an image using Tesseract."""
     try:
         with Image.open(path) as source:
-            image = source.convert("RGB")
-
-            if image.width * image.height > 40_000_000:
+            if source.width * source.height > MAX_IMAGE_PIXELS:
                 raise ValueError(
                     "Image exceeds the 40-megapixel processing limit."
                 )
 
+            image = ImageOps.exif_transpose(source).convert("RGB")
             text = _run_ocr(image)
 
     except (OSError, Image.DecompressionBombError) as error:
@@ -207,10 +267,20 @@ def _extract_image(path: Path) -> dict:
 
 def extract_document_text(file_path: str) -> dict:
     """
-    Extract text from PDF, DOCX and image documents.
+    Extract text from PDF, DOCX, PNG and JPG documents.
 
-    Scanned PDF pages are automatically rendered and passed through OCR.
-    Returns page-level text, extraction methods and processing warnings.
+    PDF:
+        Uses native extraction for digital pages and OCR for scanned pages.
+
+    DOCX:
+        Extracts paragraphs and tables.
+
+    Images:
+        Uses Tesseract OCR.
+
+    Returns:
+        Filename, extracted text, page-level data, processing methods,
+        OCR page count, character count and warnings.
     """
     path = Path(file_path)
 
@@ -226,8 +296,10 @@ def extract_document_text(file_path: str) -> dict:
 
     if extension == ".pdf":
         result = _extract_pdf(path)
+
     elif extension == ".docx":
         result = _extract_docx(path)
+
     else:
         result = _extract_image(path)
 
