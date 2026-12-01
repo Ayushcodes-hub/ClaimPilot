@@ -1,4 +1,4 @@
-﻿"""Conservative insurance document classification.
+"""Conservative insurance document classification.
 
 Combines semantic similarity with explicit category-specific text evidence.
 All scores are uncalibrated routing scores, never fraud probabilities.
@@ -153,19 +153,27 @@ def classify_document_text(text: str) -> dict[str, Any]:
     )
 
     best = ranked[0]
+    second = ranked[1]
+
     best_evidence_count = len(best["evidence"])
-    second_evidence_count = len(ranked[1]["evidence"])
+    second_evidence_count = len(second["evidence"])
+
+    # Reject documents containing meaningful evidence for multiple
+    # insurance categories instead of forcing a potentially wrong label.
+    competing_categories = [
+        item for item in ranked
+        if len(item["evidence"]) > 0
+    ]
 
     if best_evidence_count == 0:
         selected_category = None
         status = "insufficient_category_evidence"
-    elif best_evidence_count == second_evidence_count:
+    elif len(competing_categories) > 1:
         selected_category = None
         status = "ambiguous"
     else:
         selected_category = best["category"]
         status = "completed"
-
     return {
         "category": selected_category,
         "similarity_score": (
