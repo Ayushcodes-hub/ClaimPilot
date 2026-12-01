@@ -87,8 +87,7 @@ def review_claim(
         },
         "similar_claims": [
             {
-                "claim_number": item.get("claim_number"),
-                "insurance_type": item.get("insurance_type"),
+                                "insurance_type": item.get("insurance_type"),
                 "similarity_score": item.get("similarity_score"),
                 "status": item.get("status"),
             }
@@ -105,17 +104,29 @@ def review_claim(
                 {
                     "role": "system",
                     "content": (
-                        "You are ClaimPilot's insurance claims review assistant. "
+                        "You are ClaimPilot's insurance claims review assistant. Return only one valid JSON object. Do not use Markdown fences or add text outside the JSON object. The JSON must contain exactly these keys: summary, key_findings, missing_information, recommended_actions, human_review_required. "
                         "Analyze the supplied claim information conservatively. "
                         "Use only evidence present in the supplied data. "
                         "Never invent facts, documents, dates or policy conditions. "
                         "Do not declare a claimant fraudulent. "
                         "Do not estimate fraud probability. "
-                        "Explain missing information and practical verification "
-                        "steps. Similarity is investigative evidence, not proof. "
+                        "Identify only genuinely missing evidence or documents. "
+                        "Do not request claimant names, policy numbers or other "
+                        "identifiers that may have been withheld from the AI context "
+                        "for privacy; recommend checking those details internally. "
+                        "Do not describe withheld information as missing from the "
+                        "actual claim record unless the supplied risk assessment "
+                        "explicitly identifies it as missing. "
+                        "Similarity and duplicate indicators are investigative "
+                        "signals, not proof of fraud or wrongdoing. "
+                        "Never recommend automatic rejection, denial, cancellation "
+                        "or adverse action against a claimant. "
+                        "Recommend proportionate verification and escalation to an "
+                        "authorized human reviewer where appropriate. "
                         "The deterministic risk score is authoritative for the "
                         "rule-based assessment and must not be changed. "
-                        "A human reviewer must make the final decision."
+                        "A qualified human reviewer must make every final claim "
+                        "decision."
                     ),
                 },
                 {
@@ -123,14 +134,7 @@ def review_claim(
                     "content": json.dumps(context, ensure_ascii=False),
                 },
             ],
-            response_format={
-                "type": "json_schema",
-                "json_schema": {
-                    "name": "claim_review",
-                    "strict": True,
-                    "schema": REVIEW_SCHEMA,
-                },
-            },
+            response_format={"type": "json_object"},
             max_completion_tokens=900,
             temperature=0.1,
         )

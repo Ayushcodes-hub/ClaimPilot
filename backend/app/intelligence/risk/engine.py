@@ -146,7 +146,6 @@ def assess_claim(data: dict, db=None, exclude_claim_id=None) -> dict:
 
         query = db.query(Claim).filter(
             Claim.policy_number == policy,
-            Claim.claimed_amount == numeric_amount,
         )
 
         if exclude_claim_id is not None:

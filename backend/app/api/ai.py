@@ -19,8 +19,8 @@ def ai_status():
         "llm_provider": "Groq",
         "llm_configured": bool(settings.GROQ_API_KEY),
         "llm_model": settings.GROQ_MODEL,
-        "deep_learning_model": "sentence-transformers/all-MiniLM-L6-v2",
-        "semantic_engine": "available",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "semantic_engine": "configured_lazy_load",
         "rule_based_risk_engine": "available",
         "fraud_prediction_model": "not_trained",
     }
@@ -47,7 +47,9 @@ def ai_claim_review(
 
     claim_data = {
         "claim_number": claim.claim_number,
+        "claimant_name": claim.claimant_name,
         "insurance_type": claim.insurance_type,
+        "policy_number": claim.policy_number,
         "incident_date": claim.incident_date,
         "claimed_amount": claim.claimed_amount,
         "description": claim.description,
