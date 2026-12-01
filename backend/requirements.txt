@@ -1,0 +1,34 @@
+
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pydantic-settings
+sqlalchemy
+psycopg[binary]
+python-dotenv
+supabase
+groq
+
+# Deep Learning
+torch
+torchvision
+transformers
+sentence-transformers
+accelerate
+
+# Document intelligence
+PyMuPDF
+python-docx
+Pillow
+pytesseract
+python-dateutil
+
+# Data processing
+numpy
+pandas
+email-validator
+
+# Testing
+pytest
+httpx
