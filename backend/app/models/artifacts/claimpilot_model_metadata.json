@@ -1,0 +1,330 @@
+{
+    "model_name": "ClaimPilot FT-Transformer",
+    "architecture": "FTTransformer",
+    "model_config": {
+        "d_model": 128,
+        "n_heads": 8,
+        "n_layers": 4,
+        "dropout": 0.2
+    },
+    "input_features": [
+        "Month",
+        "WeekOfMonth",
+        "DayOfWeek",
+        "Make",
+        "AccidentArea",
+        "DayOfWeekClaimed",
+        "MonthClaimed",
+        "WeekOfMonthClaimed",
+        "Sex",
+        "MaritalStatus",
+        "Age",
+        "Fault",
+        "PolicyType",
+        "VehicleCategory",
+        "VehiclePrice",
+        "Deductible",
+        "DriverRating",
+        "Days_Policy_Accident",
+        "Days_Policy_Claim",
+        "PastNumberOfClaims",
+        "AgeOfVehicle",
+        "AgeOfPolicyHolder",
+        "PoliceReportFiled",
+        "WitnessPresent",
+        "AgentType",
+        "AddressChange_Claim",
+        "NumberOfCars",
+        "Year",
+        "BasePolicy"
+    ],
+    "numeric_columns": [
+        "WeekOfMonth",
+        "WeekOfMonthClaimed",
+        "Age",
+        "Deductible",
+        "DriverRating",
+        "Year"
+    ],
+    "categorical_columns": [
+        "Month",
+        "DayOfWeek",
+        "Make",
+        "AccidentArea",
+        "DayOfWeekClaimed",
+        "MonthClaimed",
+        "Sex",
+        "MaritalStatus",
+        "Fault",
+        "PolicyType",
+        "VehicleCategory",
+        "VehiclePrice",
+        "Days_Policy_Accident",
+        "Days_Policy_Claim",
+        "PastNumberOfClaims",
+        "AgeOfVehicle",
+        "AgeOfPolicyHolder",
+        "PoliceReportFiled",
+        "WitnessPresent",
+        "AgentType",
+        "AddressChange_Claim",
+        "NumberOfCars",
+        "BasePolicy"
+    ],
+    "category_cardinalities": [
+        13,
+        8,
+        20,
+        3,
+        8,
+        13,
+        3,
+        5,
+        3,
+        10,
+        4,
+        7,
+        6,
+        4,
+        5,
+        9,
+        10,
+        3,
+        3,
+        3,
+        6,
+        6,
+        4
+    ],
+    "category_mappings": {
+        "Month": {
+            "Apr": 1,
+            "Aug": 2,
+            "Dec": 3,
+            "Feb": 4,
+            "Jan": 5,
+            "Jul": 6,
+            "Jun": 7,
+            "Mar": 8,
+            "May": 9,
+            "Nov": 10,
+            "Oct": 11,
+            "Sep": 12
+        },
+        "DayOfWeek": {
+            "Friday": 1,
+            "Monday": 2,
+            "Saturday": 3,
+            "Sunday": 4,
+            "Thursday": 5,
+            "Tuesday": 6,
+            "Wednesday": 7
+        },
+        "Make": {
+            "Accura": 1,
+            "BMW": 2,
+            "Chevrolet": 3,
+            "Dodge": 4,
+            "Ferrari": 5,
+            "Ford": 6,
+            "Honda": 7,
+            "Jaguar": 8,
+            "Lexus": 9,
+            "Mazda": 10,
+            "Mecedes": 11,
+            "Mercury": 12,
+            "Nisson": 13,
+            "Pontiac": 14,
+            "Porche": 15,
+            "Saab": 16,
+            "Saturn": 17,
+            "Toyota": 18,
+            "VW": 19
+        },
+        "AccidentArea": {
+            "Rural": 1,
+            "Urban": 2
+        },
+        "DayOfWeekClaimed": {
+            "Friday": 1,
+            "Monday": 2,
+            "Saturday": 3,
+            "Sunday": 4,
+            "Thursday": 5,
+            "Tuesday": 6,
+            "Wednesday": 7
+        },
+        "MonthClaimed": {
+            "Apr": 1,
+            "Aug": 2,
+            "Dec": 3,
+            "Feb": 4,
+            "Jan": 5,
+            "Jul": 6,
+            "Jun": 7,
+            "Mar": 8,
+            "May": 9,
+            "Nov": 10,
+            "Oct": 11,
+            "Sep": 12
+        },
+        "Sex": {
+            "Female": 1,
+            "Male": 2
+        },
+        "MaritalStatus": {
+            "Divorced": 1,
+            "Married": 2,
+            "Single": 3,
+            "Widow": 4
+        },
+        "Fault": {
+            "Policy Holder": 1,
+            "Third Party": 2
+        },
+        "PolicyType": {
+            "Sedan - All Perils": 1,
+            "Sedan - Collision": 2,
+            "Sedan - Liability": 3,
+            "Sport - All Perils": 4,
+            "Sport - Collision": 5,
+            "Sport - Liability": 6,
+            "Utility - All Perils": 7,
+            "Utility - Collision": 8,
+            "Utility - Liability": 9
+        },
+        "VehicleCategory": {
+            "Sedan": 1,
+            "Sport": 2,
+            "Utility": 3
+        },
+        "VehiclePrice": {
+            "20000 to 29000": 1,
+            "30000 to 39000": 2,
+            "40000 to 59000": 3,
+            "60000 to 69000": 4,
+            "less than 20000": 5,
+            "more than 69000": 6
+        },
+        "Days_Policy_Accident": {
+            "1 to 7": 1,
+            "15 to 30": 2,
+            "8 to 15": 3,
+            "more than 30": 4,
+            "none": 5
+        },
+        "Days_Policy_Claim": {
+            "15 to 30": 1,
+            "8 to 15": 2,
+            "more than 30": 3
+        },
+        "PastNumberOfClaims": {
+            "1": 1,
+            "2 to 4": 2,
+            "more than 4": 3,
+            "none": 4
+        },
+        "AgeOfVehicle": {
+            "2 years": 1,
+            "3 years": 2,
+            "4 years": 3,
+            "5 years": 4,
+            "6 years": 5,
+            "7 years": 6,
+            "more than 7": 7,
+            "new": 8
+        },
+        "AgeOfPolicyHolder": {
+            "16 to 17": 1,
+            "18 to 20": 2,
+            "21 to 25": 3,
+            "26 to 30": 4,
+            "31 to 35": 5,
+            "36 to 40": 6,
+            "41 to 50": 7,
+            "51 to 65": 8,
+            "over 65": 9
+        },
+        "PoliceReportFiled": {
+            "No": 1,
+            "Yes": 2
+        },
+        "WitnessPresent": {
+            "No": 1,
+            "Yes": 2
+        },
+        "AgentType": {
+            "External": 1,
+            "Internal": 2
+        },
+        "AddressChange_Claim": {
+            "1 year": 1,
+            "2 to 3 years": 2,
+            "4 to 8 years": 3,
+            "no change": 4,
+            "under 6 months": 5
+        },
+        "NumberOfCars": {
+            "1 vehicle": 1,
+            "2 vehicles": 2,
+            "3 to 4": 3,
+            "5 to 8": 4,
+            "more than 8": 5
+        },
+        "BasePolicy": {
+            "All Perils": 1,
+            "Collision": 2,
+            "Liability": 3
+        }
+    },
+    "numeric_medians": {
+        "WeekOfMonth": 3.0,
+        "WeekOfMonthClaimed": 3.0,
+        "Age": 38.0,
+        "Deductible": 400.0,
+        "DriverRating": 2.0,
+        "Year": 1995.0
+    },
+    "numeric_means": {
+        "WeekOfMonth": 2.787697608431293,
+        "WeekOfMonthClaimed": 2.699939197405756,
+        "Age": 39.85589785164167,
+        "Deductible": 407.4483177948926,
+        "DriverRating": 2.4863194162950952,
+        "Year": 1994.867349006891
+    },
+    "numeric_stds": {
+        "WeekOfMonth": 1.2826945108777503,
+        "WeekOfMonthClaimed": 1.2523220537674273,
+        "Age": 13.460304603340079,
+        "Deductible": 43.397036665328955,
+        "DriverRating": 1.119727970898829,
+        "Year": 0.8029387501342492
+    },
+    "target_column": "FraudFound_P",
+    "target_mapping": {
+        "0": "not_fraud",
+        "1": "fraud"
+    },
+    "decision_threshold": 0.573755145072937,
+    "validation_best_pr_auc": 0.2452149326736493,
+    "test_metrics": {
+        "precision": 0.1574973031283711,
+        "recall": 0.7891891891891892,
+        "f1": 0.26258992805755393,
+        "f2": 0.4379124175164967,
+        "pr_auc": 0.25681835712170403,
+        "roc_auc": 0.836422624763432,
+        "brier_score": 0.16379201332114804,
+        "threshold": 0.573755145072937,
+        "fraud_prevalence": 0.05998702983138781
+    },
+    "dataset": "Vehicle Insurance Claim Fraud Detection",
+    "dataset_file": "fraud_oracle.csv",
+    "dataset_license": "CC0: Public Domain",
+    "scope": "motor_insurance_claims_only",
+    "human_review_required": true,
+    "automatic_claim_denial": false,
+    "fraud_score_is_proof": false,
+    "score_interpretation": "Model output is a ranking signal for investigation, not proof of fraud or a calibrated fraud probability."
+}

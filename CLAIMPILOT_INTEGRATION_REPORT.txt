@@ -1,0 +1,508 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261201215331
+Username: DESKTOP-ODBNNS4\Admin
+RunAs User: DESKTOP-ODBNNS4\Admin
+Configuration Name: 
+Machine: DESKTOP-ODBNNS4 (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 12596
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PS C:\Users\Admin\Downloads\ClaimPilot>
+PS C:\Users\Admin\Downloads\ClaimPilot>
+(venv) try {
+
+    Write-Host "`n============================================" -ForegroundColor Cyan
+    Write-Host " CLAIMPILOT - COMPLETE AI/DL INTEGRATION TEST" -ForegroundColor Cyan
+    Write-Host "============================================" -ForegroundColor Cyan
+
+    # STEP 1: BACKEND HEALTH
+    Write-Host "`n[1/10] BACKEND HEALTH" -ForegroundColor Yellow
+
+    $health = Invoke-RestMethod "http://127.0.0.1:8000/api/health"
+    $health | ConvertTo-Json -Depth 10
+
+    # STEP 2: SELECT TEST CLAIM
+    Write-Host "`n[2/10] SELECT MOTOR TEST CLAIM" -ForegroundColor Yellow
+
+    $claimId = 3
+
+    $claim = Invoke-RestMethod "http://127.0.0.1:8000/api/claims/$claimId"
+
+    if ($claim.insurance_type -ne "motor") {
+        throw "Claim ID 3 is not a motor claim. Stopping safely."
+    }
+
+    Write-Host "Claim ID: $($claim.id)"
+    Write-Host "Claim Number: $($claim.claim_number)"
+    Write-Host "Insurance Type: $($claim.insurance_type)"
+
+    # STEP 3: LOAD METADATA AND BUILD TEST FEATURES
+    Write-Host "`n[3/10] BUILD 29 STRUCTURED FEATURES" -ForegroundColor Yellow
+
+    $metadataPath = ".\backend\app\models\artifacts\claimpilot_model_metadata.json"
+
+    $metadata = Get-Content $metadataPath -Raw |
+        ConvertFrom-Json
+
+    $motorFeatures = @{}
+
+    foreach ($feature in $metadata.numeric_columns) {
+
+        $mean = $metadata.numeric_means.PSObject.Properties[$feature].Value
+
+        $motorFeatures[$feature] = [double]$mean
+    }
+
+    foreach ($feature in $metadata.categorical_columns) {
+
+        $mapping = $metadata.category_mappings.PSObject.Properties[$feature].Value
+
+        $firstCategory = $mapping.PSObject.Properties |
+            Sort-Object Value |
+            Select-Object -First 1
+
+        if (-not $firstCategory) {
+            throw "No category mapping found for $feature"
+        }
+
+        $motorFeatures[$feature] = [string]$firstCategory.Name
+    }
+
+    if ($motorFeatures.Count -ne 29) {
+        throw "Expected 29 features, found $($motorFeatures.Count)"
+    }
+
+    Write-Host "Numeric features: $($metadata.numeric_columns.Count)"
+    Write-Host "Categorical features: $($metadata.categorical_columns.Count)"
+    Write-Host "Total features: $($motorFeatures.Count)"
+
+    # STEP 4: SAVE MOTOR DETAILS
+    Write-Host "`n[4/10] SAVE STRUCTURED MOTOR DETAILS" -ForegroundColor Yellow
+
+    $motorBody = $motorFeatures | ConvertTo-Json -Depth 10
+
+    $saveResult = Invoke-RestMethod `
+        -Method Put `
+        -Uri "http://127.0.0.1:8000/api/claims/$claimId/motor-details" `
+        -ContentType "application/json" `
+        -Body $motorBody
+
+    $saveResult | ConvertTo-Json -Depth 10
+
+    # STEP 5: VERIFY PERSISTENCE
+    Write-Host "`n[5/10] VERIFY DATABASE PERSISTENCE" -ForegroundColor Yellow
+
+    $savedClaim = Invoke-RestMethod `
+        "http://127.0.0.1:8000/api/claims/$claimId"
+
+    $savedCount = @($savedClaim.motor_details.PSObject.Properties).Count
+
+    Write-Host "Persisted features: $savedCount"
+
+    if ($savedCount -ne 29) {
+        throw "Motor details persistence failed."
+    }
+
+    # STEP 6: RUN MODEL ASSESSMENT
+    Write-Host "`n[6/10] FT-TRANSFORMER LIVE INFERENCE" -ForegroundColor Yellow
+
+    $modelResult = Invoke-RestMethod `
+        -Method Post `
+        -Uri "http://127.0.0.1:8000/api/ai/claims/$claimId/model-assessment"
+
+    $modelResult | ConvertTo-Json -Depth 15
+
+    if ($modelResult.structured_model_analysis.status -ne "completed") {
+        throw "FT-Transformer assessment did not complete."
+    }
+
+    # STEP 7: VERIFY MODEL STATUS
+    Write-Host "`n[7/10] VERIFY BACKEND MODEL STATUS" -ForegroundColor Yellow
+
+    $status = Invoke-RestMethod `
+        "http://127.0.0.1:8000/api/ai/status"
+
+    $status | ConvertTo-Json -Depth 15
+
+    if (-not $status.fraud_prediction_model.loaded) {
+        throw "FT-Transformer is not loaded inside FastAPI."
+    }
+
+    # STEP 8: COMPLETE AI REVIEW
+    Write-Host "`n[8/10] GROQ + MINILM + RISK + DL REVIEW" -ForegroundColor Yellow
+
+    $reviewResult = Invoke-RestMethod `
+        -Method Post `
+        -Uri "http://127.0.0.1:8000/api/ai/claims/$claimId/review"
+
+    $reviewResult | ConvertTo-Json -Depth 20
+
+    # STEP 9: HEALTH MODEL EXCLUSION
+    Write-Host "`n[9/10] HEALTH MODEL EXCLUSION" -ForegroundColor Yellow
+
+    $healthClaims = Invoke-RestMethod `
+        "http://127.0.0.1:8000/api/claims/"
+
+    $healthClaim = $healthClaims |
+        Where-Object {
+            $_.insurance_type -eq "health"
+        } |
+        Select-Object -First 1
+
+    if ($healthClaim) {
+
+        $healthResult = Invoke-RestMethod `
+            -Method Post `
+            -Uri "http://127.0.0.1:8000/api/ai/claims/$($healthClaim.id)/model-assessment"
+
+        $healthResult | ConvertTo-Json -Depth 10
+
+        if ($healthResult.structured_model_analysis.status -ne "not_applicable") {
+            throw "Health model exclusion failed."
+        }
+
+    } else {
+
+        Write-Host "No existing health claim available for exclusion test."
+    }
+
+    # STEP 10: COMPILE AND RUN TESTS
+    Write-Host "`n[10/10] PYTHON COMPILATION AND REGRESSION TESTS" -ForegroundColor Yellow
+
+    python -m compileall backend
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Python compilation failed."
+    }
+
+    python -m pytest .\tests -v
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Backend regression tests failed."
+    }
+
+    # FINAL SUMMARY
+    Write-Host "`n============================================" -ForegroundColor Green
+    Write-Host " CLAIMPILOT INTEGRATION TESTS COMPLETED" -ForegroundColor Green
+    Write-Host "============================================" -ForegroundColor Green
+
+    Write-Host "Motor claim ID: $claimId"
+    Write-Host "Persisted motor features: $savedCount"
+    Write-Host "FT-Transformer: $($modelResult.structured_model_analysis.status)"
+    Write-Host "Backend model loaded: $($status.fraud_prediction_model.loaded)"
+    Write-Host "Human review required: $($reviewResult.human_review_required)"
+    Write-Host "Health exclusion: $($healthResult.structured_model_analysis.status)"
+    Write-Host "`nReview and tests completed."
+
+}
+catch {
+
+    Write-Host "`nINTEGRATION TEST STOPPED" -ForegroundColor Red
+    Write-Host $_.Exception.Message -ForegroundColor Red
+
+    if ($_.ErrorDetails.Message) {
+        Write-Host $_.ErrorDetails.Message -ForegroundColor Red
+    }
+
+}
+
+============================================
+ CLAIMPILOT - COMPLETE AI/DL INTEGRATION TEST
+============================================
+
+[1/10] BACKEND HEALTH
+{
+    "status":  "healthy",
+    "backend":  "online",
+    "database":  "initialized",
+    "deep_learning":  "pretrained_embedding_model_available",
+    "groq":  "configured",
+    "supabase":  "awaiting_configuration"
+}
+
+[2/10] SELECT MOTOR TEST CLAIM
+Claim ID: 3
+Claim Number: CP-D49DBF122D
+Insurance Type: motor
+
+[3/10] BUILD 29 STRUCTURED FEATURES
+Numeric features: 6
+Categorical features: 23
+Total features: 29
+
+[4/10] SAVE STRUCTURED MOTOR DETAILS
+{
+    "success":  true,
+    "claim_id":  3,
+    "claim_number":  "CP-D49DBF122D",
+    "motor_details_saved":  true,
+    "message":  "Motor details saved. Run model assessment next."
+}
+
+[5/10] VERIFY DATABASE PERSISTENCE
+Persisted features: 29
+
+[6/10] FT-TRANSFORMER LIVE INFERENCE
+{
+    "success":  true,
+    "claim_id":  3,
+    "claim_number":  "CP-D49DBF122D",
+    "structured_model_analysis":  {
+                                      "status":  "completed",
+                                      "model_name":  "ClaimPilot FT-Transformer",
+                                      "model_scope":  "motor_insurance_claims_only",
+                                      "model_score":  0.864268,
+                                      "decision_threshold":  0.573755145072937,
+                                      "threshold_exceeded":  true,
+                                      "signal":  "elevated_review_signal",
+                                      "unknown_category_features":  [
+
+                                                                    ],
+                                      "score_interpretation":  "uncalibrated_model_score_not_probability",
+                                      "is_fraud_probability":  false,
+                                      "human_review_required":  true,
+                                      "model_metrics":  {
+                                                            "precision":  0.1574973031283711,
+                                                            "recall":  0.7891891891891892,
+                                                            "f1":  0.26258992805755393,
+                                                            "f2":  0.4379124175164967,
+                                                            "pr_auc":  0.25681835712170403,
+                                                            "roc_auc":  0.836422624763432,
+                                                            "brier_score":  0.16379201332114804,
+                                                            "threshold":  0.573755145072937,
+                                                            "fraud_prevalence":  0.05998702983138781
+                                                        }
+                                  },
+    "human_review_required":  true
+}
+
+[7/10] VERIFY BACKEND MODEL STATUS
+{
+    "success":  true,
+    "llm_provider":  "Groq",
+    "llm_configured":  true,
+    "llm_model":  "openai/gpt-oss-20b",
+    "embedding_model":  "sentence-transformers/all-MiniLM-L6-v2",
+    "semantic_engine":  "configured_lazy_load",
+    "rule_based_risk_engine":  "available",
+    "fraud_prediction_model":  {
+                                   "model_name":  "ClaimPilot FT-Transformer",
+                                   "scope":  "motor_insurance_claims_only",
+                                   "artifacts_present":  true,
+                                   "loaded":  true,
+                                   "load_error":  null,
+                                   "device":  "cpu",
+                                   "score_interpretation":  "uncalibrated_model_score_not_probability"
+                               }
+}
+
+[8/10] GROQ + MINILM + RISK + DL REVIEW
+{
+    "success":  true,
+    "claim_id":  3,
+    "claim_number":  "CP-D49DBF122D",
+    "rule_based_assessment":  {
+                                  "risk_score":  0.0,
+                                  "risk_level":  "low",
+                                  "risk_reasons":  [
+
+                                                   ],
+                                  "flags":  [
+
+                                            ],
+                                  "missing_fields":  [
+
+                                                     ],
+                                  "recommendation":  "No significant rule-based indicators found. Continue normal verification.",
+                                  "review_required":  false,
+                                  "assessment_type":  "explainable_rules_based",
+                                  "is_fraud_probability":  false
+                              },
+    "semantic_analysis":  {
+                              "matches_found":  2,
+                              "matches":  [
+                                              {
+                                                  "claim_id":  2,
+                                                  "claim_number":  "CP-32C60E417A",
+                                                  "insurance_type":  "health",
+                                                  "similarity_score":  0.6307,
+                                                  "claimed_amount":  85000.0,
+                                                  "status":  "pending_review"
+                                              },
+                                              {
+                                                  "claim_id":  1,
+                                                  "claim_number":  "CP-3C1403C4B7",
+                                                  "insurance_type":  "health",
+                                                  "similarity_score":  0.6307,
+                                                  "claimed_amount":  85000.0,
+                                                  "status":  "submitted"
+                                              }
+                                          ],
+                              "is_fraud_probability":  false
+                          },
+    "structured_model_analysis":  {
+                                      "status":  "completed",
+                                      "model_name":  "ClaimPilot FT-Transformer",
+                                      "model_scope":  "motor_insurance_claims_only",
+                                      "model_score":  0.864268,
+                                      "decision_threshold":  0.573755145072937,
+                                      "threshold_exceeded":  true,
+                                      "signal":  "elevated_review_signal",
+                                      "unknown_category_features":  [
+
+                                                                    ],
+                                      "score_interpretation":  "uncalibrated_model_score_not_probability",
+                                      "is_fraud_probability":  false,
+                                      "human_review_required":  true,
+                                      "model_metrics":  {
+                                                            "precision":  0.1574973031283711,
+                                                            "recall":  0.7891891891891892,
+                                                            "f1":  0.26258992805755393,
+                                                            "f2":  0.4379124175164967,
+                                                            "pr_auc":  0.25681835712170403,
+                                                            "roc_auc":  0.836422624763432,
+                                                            "brier_score":  0.16379201332114804,
+                                                            "threshold":  0.573755145072937,
+                                                            "fraud_prevalence":  0.05998702983138781
+                                                        }
+                                  },
+    "ai_review":  {
+                      "provider":  "Groq",
+                      "model":  "openai/gpt-oss-20b",
+                      "assessment_type":  "llm_assisted_claim_review",
+                      "analysis":  {
+                                       "summary":  "Synthetic motor insurance claim submitted on 2026-11-25 for $75,000. Ruleâbased assessment indicates low risk. The ClaimPilot FTâTransformer model produced an uncalibrated score of 0.864268, exceeding its decision threshold of 0.573755 and generating an elevated review signal. Two similar health claims with a similarity score of 0.6307 are noted, one pending review and one submitted.",
+                                       "key_findings":  [
+                                                            "Ruleâbased risk score is 0.0 (low) with no specific reasons flagged.",
+                                                            "Model score 0.864268 \u003e threshold 0.573755, triggering an elevated review signal.",
+                                                            "No evidence of fraud probability; the model explicitly states it is not a probability.",
+                                                            "Two similar claims exist in the health domain with moderate similarity (0.6307)."
+                                                        ],
+                                       "missing_information":  [
+                                                                   "No supporting documentation (e.g., photos, police report, witness statements) provided in the claim data.",
+                                                                   "No policy details or coverage limits are included.",
+                                                                   "No prior claim history or incident verification evidence is present."
+                                                               ],
+                                       "recommended_actions":  [
+                                                                   "Initiate a human review to verify incident details and policy coverage.",
+                                                                   "Request additional evidence such as incident photos, police report, or witness statements.",
+                                                                   "Crossâcheck the claim against the two similar health claims for any relevant patterns.",
+                                                                   "Document all findings and decisions in the claim file."
+                                                               ],
+                                       "human_review_required":  true
+                                   },
+                      "is_fraud_probability":  false,
+                      "risk_score_modified":  false
+                  },
+    "human_review_required":  true
+}
+
+[9/10] HEALTH MODEL EXCLUSION
+{
+    "success":  true,
+    "claim_id":  2,
+    "claim_number":  "CP-32C60E417A",
+    "structured_model_analysis":  {
+                                      "status":  "not_applicable",
+                                      "reason":  "The trained model supports motor insurance claims only.",
+                                      "model_scope":  "motor_insurance_claims_only",
+                                      "human_review_required":  true,
+                                      "is_fraud_probability":  false
+                                  },
+    "human_review_required":  true
+}
+
+[10/10] PYTHON COMPILATION AND REGRESSION TESTS
+
+
+
+============================================
+ CLAIMPILOT INTEGRATION TESTS COMPLETED
+============================================
+Motor claim ID: 3
+Persisted motor features: 29
+FT-Transformer: completed
+Backend model loaded: True
+Human review required: True
+Health exclusion: not_applicable
+
+Review and tests completed.
+PS C:\Users\Admin\Downloads\ClaimPilot>
+(venv) finally {
+
+    Stop-Transcript | Out-Null
+
+    if (Test-Path $transcriptPath) {
+
+        Copy-Item $transcriptPath $reportPath -Force
+
+        $report = Get-Content $reportPath -Raw
+
+        Set-Clipboard -Value $report
+
+        Write-Host "`n============================================" -ForegroundColor Cyan
+        Write-Host " REPORT SAVED AND COPIED TO CLIPBOARD" -ForegroundColor Cyan
+        Write-Host "============================================" -ForegroundColor Cyan
+
+        Write-Host "Report: $reportPath"
+        Write-Host "Transcript: $transcriptPath"
+        Write-Host "Use Ctrl+V to paste the complete execution log."
+    }
+}
+>> TerminatingError(): "The term 'finally' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+The term 'finally' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+finally : The term 'finally' is not recognized as the name of a cmdlet, function, script file, or operable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:1 char:1
++ finally {
++ ~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (finally:String) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\Users\Admin\Downloads\ClaimPilot>
+(venv) cd "$HOME\Downloads\ClaimPilot"
+PS C:\Users\Admin\Downloads\ClaimPilot>
+PS C:\Users\Admin\Downloads\ClaimPilot>
+(venv) $transcriptPath = Join-Path $PWD "CLAIMPILOT_INTEGRATION_TRANSCRIPT.txt"
+PS C:\Users\Admin\Downloads\ClaimPilot>
+(venv) $reportPath = Join-Path $PWD "CLAIMPILOT_INTEGRATION_REPORT.txt"
+PS C:\Users\Admin\Downloads\ClaimPilot>
+PS C:\Users\Admin\Downloads\ClaimPilot>
+(venv) if (Test-Path $transcriptPath) {
+    Copy-Item $transcriptPath $reportPath -Force
+    Set-Clipboard -Value (Get-Content $reportPath -Raw)
+
+    Write-Host "`nPrevious execution transcript recovered." -ForegroundColor Green
+    Write-Host "Report: $reportPath"
+    Write-Host "`nThe report is copied. Paste it here using Ctrl+V."
+}
+
+Previous execution transcript recovered.
+Report: C:\Users\Admin\Downloads\ClaimPilot\CLAIMPILOT_INTEGRATION_REPORT.txt
+
+The report is copied. Paste it here using Ctrl+V.
+PS C:\Users\Admin\Downloads\ClaimPilot>
+(venv) else {
+    Write-Host "No transcript found. The integration script may not have started." -ForegroundColor Yellow
+}
+>> TerminatingError(): "The term 'else' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+The term 'else' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+else : The term 'else' is not recognized as the name of a cmdlet, function, script file, or operable program. Check
+the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:1 char:1
++ else {
++ ~~~~
+    + CategoryInfo          : ObjectNotFound: (else:String) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\Users\Admin\Downloads\ClaimPilot>
+(venv) cd "$HOME\Downloads\ClaimPilot"; $p="$PWD\CLAIMPILOT_INTEGRATION_TRANSCRIPT.txt"; $r="$PWD\CLAIMPILOT_INTEGRATION_REPORT.txt"; if (Test-Path $p) { Copy-Item $p $r -Force; Set-Clipboard -Value (Get-Content $r -Raw); Write-Host "REPORT COPIED - PASTE WITH CTRL+V" -ForegroundColor Green; Write-Host "File: $r" } else { Write-Host "Transcript not found. We need to rerun the tests." -ForegroundColor Yellow }

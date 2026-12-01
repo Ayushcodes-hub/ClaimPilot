@@ -1,3 +1,4 @@
+
 import os
 import threading
 from typing import Any
@@ -29,8 +30,13 @@ def get_model() -> SentenceTransformer:
 
 def claim_text(claim: Any) -> str:
     """Build a privacy-conscious semantic representation of a claim."""
-    insurance_type = str(getattr(claim, "insurance_type", "") or "").strip()
-    description = str(getattr(claim, "description", "") or "").strip()
+    insurance_type = str(
+        getattr(claim, "insurance_type", "") or ""
+    ).strip()
+
+    description = str(
+        getattr(claim, "description", "") or ""
+    ).strip()
 
     return (
         f"Insurance type: {insurance_type}. "
@@ -55,6 +61,7 @@ def compare_claim_texts(
     model = get_model()
 
     texts = [source_text] + candidate_texts
+
     embeddings = model.encode(
         texts,
         convert_to_numpy=True,
@@ -66,7 +73,11 @@ def compare_claim_texts(
     candidate_embeddings = embeddings[1:]
 
     scores = np.dot(candidate_embeddings, source_embedding)
-    return [float(np.clip(score, -1.0, 1.0)) for score in scores]
+
+    return [
+        float(np.clip(score, -1.0, 1.0))
+        for score in scores
+    ]
 
 
 def find_similar_claims(
@@ -74,19 +85,47 @@ def find_similar_claims(
     candidate_claims: list[Any],
     top_k: int = 5,
 ) -> list[dict]:
-    """Rank other claims by semantic similarity."""
+    """
+    Rank claims by semantic similarity within the same insurance domain.
+    Cross-insurance comparisons are excluded.
+    """
+
+    source_type = str(
+        getattr(source_claim, "insurance_type", "") or ""
+    ).strip().casefold()
+
+    if not source_type:
+        return []
+
     source_text = claim_text(source_claim)
 
+    if not source_text.strip():
+        return []
+
+    # Only compare claims belonging to the same insurance category.
     usable_claims = [
-        claim for claim in candidate_claims
-        if claim_text(claim).strip()
+        claim
+        for claim in candidate_claims
+        if (
+            str(
+                getattr(claim, "insurance_type", "") or ""
+            ).strip().casefold() == source_type
+            and claim_text(claim).strip()
+        )
     ]
 
     if not usable_claims:
         return []
 
-    candidate_texts = [claim_text(claim) for claim in usable_claims]
-    scores = compare_claim_texts(source_text, candidate_texts)
+    candidate_texts = [
+        claim_text(claim)
+        for claim in usable_claims
+    ]
+
+    scores = compare_claim_texts(
+        source_text,
+        candidate_texts
+    )
 
     results = []
 
@@ -96,7 +135,9 @@ def find_similar_claims(
             "claim_number": claim.claim_number,
             "insurance_type": claim.insurance_type,
             "similarity_score": round(score, 4),
-            "claimed_amount": float(claim.claimed_amount or 0),
+            "claimed_amount": float(
+                claim.claimed_amount or 0
+            ),
             "status": claim.status,
         })
 
