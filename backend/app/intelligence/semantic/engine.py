@@ -1,4 +1,4 @@
-﻿import os
+import os
 import threading
 from typing import Any
 
@@ -96,7 +96,6 @@ def find_similar_claims(
             "claim_number": claim.claim_number,
             "insurance_type": claim.insurance_type,
             "similarity_score": round(score, 4),
-            "similarity_percentage": round(score * 100, 2),
             "claimed_amount": float(claim.claimed_amount or 0),
             "status": claim.status,
         })

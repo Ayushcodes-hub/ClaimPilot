@@ -1,5 +1,4 @@
-
-import uuid
+﻿import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
@@ -9,7 +8,9 @@ from backend.app.intelligence.ocr.extractor import extract_document_text
 from backend.app.intelligence.extraction.insurance_extractor import (
     extract_insurance_information
 )
-
+from backend.app.intelligence.classification.classifier import (
+    classify_document_text
+)
 
 router = APIRouter(
     prefix="/api/documents",
@@ -39,13 +40,11 @@ async def upload_document(file: UploadFile = File(...)):
         )
 
     max_size = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
-
     upload_dir = Path(settings.UPLOAD_DIR)
     upload_dir.mkdir(parents=True, exist_ok=True)
 
     document_id = uuid.uuid4().hex
     destination = upload_dir / f"{document_id}{extension}"
-
     size = 0
 
     try:
@@ -72,14 +71,27 @@ async def upload_document(file: UploadFile = File(...)):
                 detail="The uploaded document is empty."
             )
 
-        # Extract text, automatically performing OCR when necessary.
         extracted = extract_document_text(str(destination))
+        extracted_text = extracted["text"].strip()
 
-        # Run insurance extraction on the final extracted text.
-        if extracted["text"].strip():
+        classification = None
+        classification_error = None
+
+        if extracted_text:
             insurance_information = extract_insurance_information(
-                extracted["text"]
+                extracted_text
             )
+
+            # Classification failure must not destroy successful OCR.
+            try:
+                classification = classify_document_text(extracted_text)
+            except Exception as error:
+                classification_error = type(error).__name__
+                extracted.setdefault("warnings", []).append(
+                    "Automatic document classification was unavailable. "
+                    "Manual category selection is required."
+                )
+
             processing_status = "completed"
             processing_message = "Document extraction completed."
         else:
@@ -90,6 +102,8 @@ async def upload_document(file: UploadFile = File(...)):
             )
 
         extracted["insurance_information"] = insurance_information
+        extracted["classification"] = classification
+        extracted["classification_error"] = classification_error
         extracted["processing_status"] = processing_status
         extracted["processing_message"] = processing_message
 
@@ -109,7 +123,6 @@ async def upload_document(file: UploadFile = File(...)):
 
     except (ValueError, FileNotFoundError) as error:
         destination.unlink(missing_ok=True)
-
         raise HTTPException(
             status_code=422,
             detail=str(error)
@@ -117,7 +130,6 @@ async def upload_document(file: UploadFile = File(...)):
 
     except RuntimeError as error:
         destination.unlink(missing_ok=True)
-
         raise HTTPException(
             status_code=503,
             detail=str(error)
@@ -125,10 +137,7 @@ async def upload_document(file: UploadFile = File(...)):
 
     except Exception as error:
         destination.unlink(missing_ok=True)
-
-        # Detailed exception stays in server logs, not in the API response.
         print(f"Document processing error: {type(error).__name__}: {error}")
-
         raise HTTPException(
             status_code=500,
             detail="Document processing failed. Check backend logs."
