@@ -8,6 +8,10 @@ def _parse_date(value: Any):
     if not value:
         return None
 
+    # datetime subclasses date, so normalize it before the date check.
+    if isinstance(value, datetime):
+        return value.date()
+
     if isinstance(value, date):
         return value
 
@@ -70,7 +74,7 @@ def assess_claim(data: dict, db=None, exclude_claim_id=None) -> dict:
     except (TypeError, ValueError):
         numeric_amount = -1
 
-    if numeric_amount < 0:
+    if not math.isfinite(numeric_amount) or numeric_amount < 0:
         score += 25
         flags.append("invalid_amount")
         reasons.append({
@@ -142,10 +146,12 @@ def assess_claim(data: dict, db=None, exclude_claim_id=None) -> dict:
 
     # Duplicate-pattern checks against existing claims
     if db is not None and policy and incident_date and numeric_amount >= 0:
+        from sqlalchemy import func
         from backend.app.models.claim import Claim
 
         query = db.query(Claim).filter(
             Claim.policy_number == policy,
+            func.lower(Claim.insurance_type) == insurance_type,
         )
 
         if exclude_claim_id is not None:

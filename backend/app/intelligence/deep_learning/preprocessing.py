@@ -1,4 +1,4 @@
-﻿import math
+import math
 
 
 class FeatureValidationError(ValueError):
@@ -6,7 +6,6 @@ class FeatureValidationError(ValueError):
 
 
 def validate_metadata(metadata):
-
     required = [
         "model_config",
         "numeric_columns",
@@ -21,57 +20,98 @@ def validate_metadata(metadata):
         "scope",
     ]
 
-    missing = [
-        key for key in required
-        if key not in metadata
-    ]
+    if not isinstance(metadata, dict):
+        raise FeatureValidationError("Model metadata must be an object.")
 
+    missing = [key for key in required if key not in metadata]
     if missing:
         raise FeatureValidationError(
-            f"Missing metadata keys: {missing}"
+            "Missing metadata keys: " + ", ".join(missing)
         )
 
     numeric = metadata["numeric_columns"]
     categorical = metadata["categorical_columns"]
 
-    if len(metadata["category_cardinalities"]) != len(categorical):
-        raise FeatureValidationError(
-            "Categorical cardinality mismatch."
-        )
+    if not isinstance(numeric, list) or not isinstance(categorical, list):
+        raise FeatureValidationError("Feature columns must be lists.")
 
-    if set(metadata["input_features"]) != set(numeric + categorical):
-        raise FeatureValidationError(
-            "Input feature metadata mismatch."
-        )
+    if len(set(numeric + categorical)) != len(numeric + categorical):
+        raise FeatureValidationError("Duplicate model feature names.")
 
-    for name, cardinality in zip(
-        categorical,
-        metadata["category_cardinalities"]
-    ):
-        mapping = metadata["category_mappings"].get(name)
+    # Feature order matters to the trained model.
+    # Original dataset order differs from model preprocessing order.
+    input_features = metadata["input_features"]
 
-        if mapping is None:
+    if not isinstance(input_features, list):
+        raise FeatureValidationError("input_features must be a list.")
+
+    if any(not isinstance(name, str) for name in input_features):
+        raise FeatureValidationError("Invalid input feature names.")
+
+    if len(set(input_features)) != len(input_features):
+        raise FeatureValidationError("Duplicate input feature names.")
+
+    if set(input_features) != set(numeric + categorical):
+        raise FeatureValidationError("Input feature set mismatch.")
+
+    cardinalities = metadata["category_cardinalities"]
+    mappings = metadata["category_mappings"]
+
+    if len(cardinalities) != len(categorical):
+        raise FeatureValidationError("Categorical cardinality mismatch.")
+
+    for name, cardinality in zip(categorical, cardinalities):
+        if not isinstance(cardinality, int) or cardinality < 2:
             raise FeatureValidationError(
-                f"Missing mapping: {name}"
+                f"Invalid category cardinality: {name}"
             )
 
+        mapping = mappings.get(name)
+        if not isinstance(mapping, dict):
+            raise FeatureValidationError(f"Missing category mapping: {name}")
+
         for index in mapping.values():
-            if not isinstance(index, int):
+            if isinstance(index, bool) or not isinstance(index, int):
                 raise FeatureValidationError(
                     f"Invalid category index: {name}"
                 )
-
             if index < 0 or index >= cardinality:
                 raise FeatureValidationError(
                     f"Category index out of range: {name}"
                 )
 
-    threshold = float(metadata["decision_threshold"])
+    for field in ("numeric_means", "numeric_stds", "numeric_medians"):
+        values = metadata[field]
+        if not isinstance(values, dict):
+            raise FeatureValidationError(f"Invalid metadata: {field}")
 
-    if not 0 <= threshold <= 1:
-        raise FeatureValidationError(
-            "Invalid decision threshold."
-        )
+        for name in numeric:
+            value = values.get(name)
+            if value is None:
+                raise FeatureValidationError(
+                    f"Missing normalization value: {field}.{name}"
+                )
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                raise FeatureValidationError(
+                    f"Invalid normalization value: {field}.{name}"
+                )
+            if not math.isfinite(number):
+                raise FeatureValidationError(
+                    f"Non-finite normalization value: {field}.{name}"
+                )
+
+    threshold = float(metadata["decision_threshold"])
+    if not math.isfinite(threshold) or not 0 <= threshold <= 1:
+        raise FeatureValidationError("Invalid decision threshold.")
+
+    config = metadata["model_config"]
+    for key in ("d_model", "n_heads", "n_layers", "dropout"):
+        if key not in config:
+            raise FeatureValidationError(
+                f"Missing model configuration: {key}"
+            )
 
 
 def preprocess_features(features, metadata):

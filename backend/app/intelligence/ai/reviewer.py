@@ -1,4 +1,4 @@
-﻿import json
+import json
 
 from groq import Groq
 
@@ -6,13 +6,12 @@ from backend.app.core.config import settings
 
 
 def validate_review(data):
-
     required = {
         "summary",
         "key_findings",
         "missing_information",
         "recommended_actions",
-        "human_review_required"
+        "human_review_required",
     }
 
     if not isinstance(data, dict) or set(data) != required:
@@ -23,24 +22,27 @@ def validate_review(data):
     if not isinstance(data["summary"], str):
         raise ValueError("Invalid summary.")
 
-    for field in [
+    for field in (
         "key_findings",
         "missing_information",
-        "recommended_actions"
-    ]:
+        "recommended_actions",
+    ):
+        # Models occasionally return a singleton string instead of an array.
+        # Normalize only strings; retain strict validation for other types.
+        if isinstance(data[field], str):
+            value = data[field].strip()
+            data[field] = [value] if value else []
 
         if not isinstance(data[field], list):
             raise ValueError(f"Invalid field: {field}")
 
-        if not all(
-            isinstance(item, str)
-            for item in data[field]
-        ):
+        if not all(isinstance(item, str) for item in data[field]):
             raise ValueError(f"Invalid field values: {field}")
 
     if not isinstance(data["human_review_required"], bool):
         raise ValueError("Invalid human review flag.")
 
+    data["human_review_required"] = True
     return data
 
 
@@ -160,9 +162,36 @@ def review_claim(
         if not content:
             raise ValueError("Empty AI response.")
 
-        result = validate_review(
-            json.loads(content)
-        )
+        try:
+            parsed = json.loads(content)
+        except json.JSONDecodeError:
+            # Some providers wrap otherwise valid JSON in explanatory text.
+            start = content.find("{")
+            if start < 0:
+                raise ValueError("AI response did not contain a JSON object.")
+            parsed, _ = json.JSONDecoder().raw_decode(content[start:])
+
+        if not isinstance(parsed, dict):
+            raise ValueError("AI response must be a JSON object.")
+
+        # Remove provider-added fields before strict schema validation.
+        allowed = {
+            "summary",
+            "key_findings",
+            "missing_information",
+            "recommended_actions",
+        }
+
+        sanitized = {
+            key: parsed[key]
+            for key in allowed
+            if key in parsed
+        }
+
+        # The AI reviewer cannot waive mandatory human review.
+        sanitized["human_review_required"] = True
+
+        result = validate_review(sanitized)
 
         return {
 

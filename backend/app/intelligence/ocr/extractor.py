@@ -112,6 +112,7 @@ def _extract_pdf(path: Path) -> dict:
     pages = []
     warnings = []
     ocr_page_count = 0
+    ocr_unavailable = False
 
     try:
         pdf = pymupdf.open(str(path))
@@ -140,10 +141,19 @@ def _extract_pdf(path: Path) -> dict:
 
             else:
                 image = _render_pdf_page(page)
-                ocr_page_count += 1
 
-                page_text = _run_ocr(image)
-                method = "tesseract_ocr"
+                try:
+                    page_text = _run_ocr(image)
+                    ocr_page_count += 1
+                    method = "tesseract_ocr"
+                except RuntimeError:
+                    page_text = native_text
+                    method = "ocr_unavailable"
+                    ocr_unavailable = True
+                    warnings.append(
+                        f"Page {index + 1}: OCR service unavailable. "
+                        "Manual document review is required."
+                    )
 
                 # Do not discard native text if OCR returns nothing.
                 if not page_text and native_text:
@@ -165,7 +175,11 @@ def _extract_pdf(path: Path) -> dict:
         page["text"] for page in pages if page["text"]
     )
 
-    if ocr_page_count == 0:
+    if ocr_unavailable and ocr_page_count == 0:
+        overall_method = "ocr_unavailable"
+    elif ocr_unavailable:
+        overall_method = "mixed_pdf"
+    elif ocr_page_count == 0:
         overall_method = "digital_pdf"
     elif ocr_page_count == page_count:
         overall_method = "scanned_pdf_ocr"
@@ -181,6 +195,7 @@ def _extract_pdf(path: Path) -> dict:
         "page_count": page_count,
         "extraction_method": overall_method,
         "ocr_page_count": ocr_page_count,
+        "ocr_unavailable": ocr_unavailable,
         "warnings": warnings,
     }
 
@@ -234,6 +249,8 @@ def _extract_docx(path: Path) -> dict:
 
 def _extract_image(path: Path) -> dict:
     """Extract text from an image using Tesseract."""
+    ocr_unavailable = False
+
     try:
         with Image.open(path) as source:
             if source.width * source.height > MAX_IMAGE_PIXELS:
@@ -242,7 +259,12 @@ def _extract_image(path: Path) -> dict:
                 )
 
             image = ImageOps.exif_transpose(source).convert("RGB")
-            text = _run_ocr(image)
+
+            try:
+                text = _run_ocr(image)
+            except RuntimeError:
+                text = ""
+                ocr_unavailable = True
 
     except (OSError, Image.DecompressionBombError) as error:
         raise ValueError(
@@ -257,11 +279,19 @@ def _extract_image(path: Path) -> dict:
             "extraction_method": "tesseract_ocr",
         }],
         "page_count": 1,
-        "extraction_method": "tesseract_ocr",
-        "ocr_page_count": 1,
-        "warnings": [] if text else [
-            "OCR did not detect readable text in this image."
-        ],
+        "extraction_method": (
+            "ocr_unavailable" if ocr_unavailable else "tesseract_ocr"
+        ),
+        "ocr_page_count": 0 if ocr_unavailable else 1,
+        "ocr_unavailable": ocr_unavailable,
+        "warnings": (
+            ["OCR service unavailable. Manual document review is required."]
+            if ocr_unavailable
+            else (
+                [] if text else
+                ["OCR did not detect readable text in this image."]
+            )
+        ),
     }
 
 
@@ -306,7 +336,9 @@ def extract_document_text(file_path: str) -> dict:
     result.update({
         "filename": path.name,
         "character_count": len(result["text"]),
-        "requires_ocr": False,
+        "ocr_used": result.get("ocr_page_count", 0) > 0,
+        "ocr_unavailable": bool(result.get("ocr_unavailable", False)),
+        "requires_ocr": bool(result.get("ocr_unavailable", False)),
     })
 
     return result

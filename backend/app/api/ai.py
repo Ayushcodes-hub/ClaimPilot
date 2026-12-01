@@ -1,4 +1,5 @@
-﻿from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
@@ -124,7 +125,11 @@ def ai_claim_review(
 
     candidates = (
         db.query(Claim)
-        .filter(Claim.id != claim.id)
+        .filter(
+            Claim.id != claim.id,
+            func.lower(Claim.insurance_type)
+            == str(claim.insurance_type or "").strip().lower(),
+        )
         .order_by(Claim.id.desc())
         .limit(200)
         .all()
