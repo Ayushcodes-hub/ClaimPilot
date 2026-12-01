@@ -6,6 +6,7 @@ from backend.app.core.config import settings
 from backend.app.database.connection import init_db
 from backend.app.api.claims import router as claims_router
 from backend.app.api.documents import router as documents_router
+from backend.app.api.ai import router as ai_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -27,6 +28,7 @@ def startup():
 
 app.include_router(claims_router)
 app.include_router(documents_router)
+app.include_router(ai_router)
 
 @app.get("/")
 def root():
@@ -42,8 +44,8 @@ def health():
         "status": "healthy",
         "backend": "online",
         "database": "initialized",
-        "deep_learning": "ready_for_configuration",
-        "groq": "awaiting_api_key",
+        "deep_learning": "pretrained_embedding_model_available",
+        "groq": "configured" if settings.GROQ_API_KEY else "awaiting_api_key",
         "supabase": "awaiting_configuration"
     }
 

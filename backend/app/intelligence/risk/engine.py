@@ -146,14 +146,27 @@ def assess_claim(data: dict, db=None, exclude_claim_id=None) -> dict:
 
         query = db.query(Claim).filter(
             Claim.policy_number == policy,
-            Claim.incident_date == str(raw_date),
             Claim.claimed_amount == numeric_amount,
         )
 
         if exclude_claim_id is not None:
             query = query.filter(Claim.id != exclude_claim_id)
 
-        duplicate = query.first()
+        candidates = query.all()
+
+        duplicate = next(
+            (
+                item for item in candidates
+                if _parse_date(item.incident_date) == incident_date
+                and math.isclose(
+                    float(item.claimed_amount or 0),
+                    numeric_amount,
+                    rel_tol=1e-9,
+                    abs_tol=0.01,
+                )
+            ),
+            None,
+        )
 
         if duplicate:
             score += 35
