@@ -50,7 +50,8 @@ def review_claim(
     claim,
     risk_assessment,
     similar_claims,
-    structured_model_analysis=None
+    structured_model_analysis=None,
+    investigation_context=None
 ):
 
     if not settings.GROQ_API_KEY:
@@ -90,11 +91,13 @@ def review_claim(
         "rule_based_risk": {
             "score": risk_assessment.get("risk_score"),
             "level": risk_assessment.get("risk_level"),
-            "reasons": risk_assessment.get("risk_reasons", []),
+            "reasons": risk_assessment.get("risk_reasons", risk_assessment.get("reasons", [])),
             "recommendation": risk_assessment.get("recommendation")
         },
 
         "structured_model_signal": structured_signal,
+
+        "investigation_context": investigation_context or {},
 
         "similar_claims": [
             {

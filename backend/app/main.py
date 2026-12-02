@@ -19,6 +19,7 @@ from backend.app.api.claims import router as claims_router
 from backend.app.api.documents import router as documents_router
 from backend.app.api.ai import router as ai_router
 from backend.app.api.semantic import router as semantic_router
+from backend.app.api.agentic import router as agentic_router
 
 
 @asynccontextmanager
@@ -50,6 +51,7 @@ app.include_router(claims_router)
 app.include_router(documents_router)
 app.include_router(ai_router)
 app.include_router(semantic_router)
+app.include_router(agentic_router)
 
 
 @app.get("/")
