@@ -1,4 +1,4 @@
-"""Bounded, evidence-driven agentic investigation for motor claims."""
+﻿"""Bounded, evidence-driven agentic investigation for motor claims."""
 import json
 from typing import Any
 
@@ -120,7 +120,9 @@ def _planner_decision(state, available):
             {"role": "user", "content": json.dumps(observations, default=str, ensure_ascii=False)[:18000]},
         ],
         response_format={"type": "json_object"},
-        max_completion_tokens=300,
+        include_reasoning=False,
+        reasoning_effort="low",
+        max_completion_tokens=1000,
         temperature=0.1,
     )
     raw = response.choices[0].message.content or "{}"
@@ -356,3 +358,6 @@ def run_investigation(claim, claim_data, candidates, documents, db, owner_id):
             "final_decision_authority": "qualified_human_investigator",
         },
     }
+
+
+
