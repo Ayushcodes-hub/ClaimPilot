@@ -1,10 +1,13 @@
+import json
 from pathlib import Path
 
-from sqlalchemy import create_engine, inspect, text
+from fastapi import Depends
+from sqlalchemy import create_engine, inspect, text, event
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 from backend.app.core.config import settings
+from backend.app.core.security import get_current_user
 
 
 class Base(DeclarativeBase):
@@ -51,6 +54,53 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def get_user_db(
+    current_user=Depends(get_current_user),
+    db=Depends(get_db),
+):
+    """
+    Provide a database session whose transactions execute as the
+    Supabase authenticated role with the verified user's JWT claims.
+
+    RLS context is reapplied after every transaction begins, including
+    transactions opened after a route commits and refreshes an object.
+    """
+
+    if parsed_url.get_backend_name() != "postgresql":
+        raise RuntimeError(
+            "Authenticated RLS database sessions require PostgreSQL."
+        )
+
+    claims_json = json.dumps(
+        current_user.claims,
+        separators=(",", ":"),
+    )
+
+    def apply_rls_context(session, transaction, connection):
+        connection.exec_driver_sql(
+            "SET LOCAL ROLE authenticated"
+        )
+
+        connection.execute(
+            text(
+                "SELECT set_config("
+                "'request.jwt.claims', :claims, true"
+                ")"
+            ),
+            {"claims": claims_json},
+        )
+
+    event.listen(db, "after_begin", apply_rls_context)
+
+    try:
+        yield db
+    finally:
+        try:
+            db.rollback()
+        finally:
+            event.remove(db, "after_begin", apply_rls_context)
 
 
 def init_db():

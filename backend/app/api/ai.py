@@ -3,7 +3,8 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
-from backend.app.database.connection import get_db
+from backend.app.database.connection import get_user_db
+from backend.app.core.security import get_current_user
 from backend.app.models.claim import Claim
 
 from backend.app.intelligence.ai.reviewer import review_claim
@@ -61,12 +62,16 @@ def ai_status():
 @router.post("/claims/{claim_id}/model-assessment")
 def structured_model_assessment(
     claim_id: int,
-    db: Session = Depends(get_db)
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_user_db)
 ):
 
     claim = (
         db.query(Claim)
-        .filter(Claim.id == claim_id)
+        .filter(
+            Claim.id == claim_id,
+            Claim.owner_id == current_user.id,
+        )
         .first()
     )
 
@@ -93,12 +98,16 @@ def structured_model_assessment(
 @router.post("/claims/{claim_id}/review")
 def ai_claim_review(
     claim_id: int,
-    db: Session = Depends(get_db)
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_user_db)
 ):
 
     claim = (
         db.query(Claim)
-        .filter(Claim.id == claim_id)
+        .filter(
+            Claim.id == claim_id,
+            Claim.owner_id == current_user.id,
+        )
         .first()
     )
 
@@ -120,13 +129,15 @@ def ai_claim_review(
     risk_assessment = assess_claim(
         claim_data,
         db=db,
-        exclude_claim_id=claim.id
+        exclude_claim_id=claim.id,
+        owner_id=current_user.id,
     )
 
     candidates = (
         db.query(Claim)
         .filter(
             Claim.id != claim.id,
+            Claim.owner_id == current_user.id,
             func.lower(Claim.insurance_type)
             == str(claim.insurance_type or "").strip().lower(),
         )

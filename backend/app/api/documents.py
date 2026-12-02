@@ -1,4 +1,5 @@
-import hashlib
+﻿import hashlib
+import tempfile
 import uuid
 import zipfile
 
@@ -16,9 +17,12 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
-from backend.app.database.connection import get_db
+from backend.app.core.security import AuthenticatedUser, get_current_user
+from backend.app.database.connection import get_user_db
 from backend.app.models.claim import Claim
 from backend.app.models.document import Document
+from backend.app.services import supabase_storage
+from backend.app.services.supabase_storage import SupabaseStorageError
 
 from backend.app.intelligence.ocr.extractor import extract_document_text
 from backend.app.intelligence.extraction.insurance_extractor import (
@@ -70,13 +74,17 @@ def validate_file(path: Path, extension: str):
                 total_size = sum(item.file_size for item in entries)
 
                 if total_size > 50 * 1024 * 1024:
-                    raise ValueError("DOCX expands beyond the safe processing limit.")
+                    raise ValueError(
+                        "DOCX expands beyond the safe processing limit."
+                    )
 
                 for item in entries:
                     if item.file_size > 0:
                         ratio = item.file_size / max(item.compress_size, 1)
                         if ratio > 100:
-                            raise ValueError("DOCX compression ratio is unsafe.")
+                            raise ValueError(
+                                "DOCX compression ratio is unsafe."
+                            )
 
                 names = set(archive.namelist())
 
@@ -113,7 +121,8 @@ def document_response(document):
 async def upload_document(
     file: UploadFile = File(...),
     claim_id: int | None = Form(default=None),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_user_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
     original_filename = Path(
         (file.filename or "").replace("\\", "/")
@@ -133,7 +142,14 @@ async def upload_document(
     claim = None
 
     if claim_id is not None:
-        claim = db.query(Claim).filter(Claim.id == claim_id).first()
+        claim = (
+            db.query(Claim)
+            .filter(
+                Claim.id == claim_id,
+                Claim.owner_id == current_user.id,
+            )
+            .first()
+        )
 
         if claim is None:
             raise HTTPException(404, "Associated claim not found.")
@@ -143,19 +159,46 @@ async def upload_document(
     if max_size <= 0:
         raise HTTPException(500, "Document upload limit is misconfigured.")
 
+    if max_size > 15 * 1024 * 1024:
+        raise HTTPException(
+            500,
+            "Application upload limit exceeds the private Storage bucket limit.",
+        )
+
     upload_dir = Path(settings.UPLOAD_DIR)
     upload_dir.mkdir(parents=True, exist_ok=True)
 
     document_id = uuid.uuid4().hex
     stored_filename = f"{document_id}{extension}"
-    destination = upload_dir / stored_filename
+    destination = None
+    object_path = None
+    storage_uploaded = False
+    record_persisted = False
 
     size = 0
     digest = hashlib.sha256()
-    record_persisted = False
+
+    mime_types = {
+        ".pdf": "application/pdf",
+        ".docx": (
+            "application/vnd.openxmlformats-officedocument."
+            "wordprocessingml.document"
+        ),
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+    }
 
     try:
-        with destination.open("wb") as output:
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            suffix=extension,
+            prefix="claimpilot_",
+            dir=upload_dir,
+            delete=False,
+        ) as output:
+            destination = Path(output.name)
+
             while True:
                 chunk = await file.read(CHUNK_SIZE)
 
@@ -226,23 +269,26 @@ async def upload_document(
             else None
         )
 
-        mime_types = {
-            ".pdf": "application/pdf",
-            ".docx": (
-                "application/vnd.openxmlformats-officedocument."
-                "wordprocessingml.document"
-            ),
-            ".png": "image/png",
-            ".jpg": "image/jpeg",
-            ".jpeg": "image/jpeg",
-        }
+        claim_folder = str(claim.id) if claim else "unassigned"
+        object_path = (
+            f"{current_user.id}/{claim_folder}/{stored_filename}"
+        )
+
+        await supabase_storage.upload_object(
+            object_path=object_path,
+            content=destination.read_bytes(),
+            content_type=mime_types[extension],
+            access_token=current_user.access_token,
+        )
+        storage_uploaded = True
 
         record = Document(
             id=document_id,
+            owner_id=current_user.id,
             claim_id=claim.id if claim else None,
             original_filename=original_filename,
             stored_filename=stored_filename,
-            stored_path=str(destination.resolve()),
+            stored_path=object_path,
             mime_type=mime_types[extension],
             file_extension=extension,
             file_size=size,
@@ -257,7 +303,6 @@ async def upload_document(
         record_persisted = True
         db.refresh(record)
 
-        # Preserve the existing upload response fields.
         return {
             "success": True,
             "document_id": document_id,
@@ -273,29 +318,53 @@ async def upload_document(
 
     except HTTPException:
         db.rollback()
-        if not record_persisted:
-            destination.unlink(missing_ok=True)
+        if storage_uploaded and not record_persisted:
+            try:
+                await supabase_storage.delete_object(
+                    object_path,
+                    current_user.access_token,
+                )
+            except SupabaseStorageError:
+                pass
         raise
 
     except (ValueError, FileNotFoundError) as error:
         db.rollback()
-        if not record_persisted:
-            destination.unlink(missing_ok=True)
+        if storage_uploaded and not record_persisted:
+            try:
+                await supabase_storage.delete_object(
+                    object_path,
+                    current_user.access_token,
+                )
+            except SupabaseStorageError:
+                pass
         raise HTTPException(422, str(error)) from error
 
-    except RuntimeError as error:
+    except (RuntimeError, SupabaseStorageError) as error:
         db.rollback()
-        if not record_persisted:
-            destination.unlink(missing_ok=True)
+        if storage_uploaded and not record_persisted:
+            try:
+                await supabase_storage.delete_object(
+                    object_path,
+                    current_user.access_token,
+                )
+            except SupabaseStorageError:
+                pass
         raise HTTPException(
             503,
-            "Document processing service is unavailable.",
+            "Document storage or processing service is unavailable.",
         ) from error
 
     except Exception as error:
         db.rollback()
-        if not record_persisted:
-            destination.unlink(missing_ok=True)
+        if storage_uploaded and not record_persisted:
+            try:
+                await supabase_storage.delete_object(
+                    object_path,
+                    current_user.access_token,
+                )
+            except SupabaseStorageError:
+                pass
         print(f"Document processing failed: {type(error).__name__}")
         raise HTTPException(
             500,
@@ -304,38 +373,71 @@ async def upload_document(
 
     finally:
         await file.close()
+        if destination is not None:
+            destination.unlink(missing_ok=True)
 
 
-@router.get("/{document_id}")
-def get_document(
+@router.get("/download/{document_id}")
+async def get_document_download_url(
     document_id: str,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_user_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
     document = (
         db.query(Document)
-        .filter(Document.id == document_id)
+        .filter(
+            Document.id == document_id,
+            Document.owner_id == current_user.id,
+        )
         .first()
     )
 
     if document is None:
         raise HTTPException(404, "Document not found.")
 
-    return document_response(document)
+    try:
+        signed_url = await supabase_storage.create_signed_url(
+            object_path=document.stored_path,
+            access_token=current_user.access_token,
+            expires_in=60,
+        )
+    except SupabaseStorageError as error:
+        raise HTTPException(
+            503,
+            "Unable to create a private document download link.",
+        ) from error
+
+    return {
+        "document_id": document.id,
+        "signed_url": signed_url,
+        "expires_in": 60,
+    }
 
 
 @router.get("/claim/{claim_id}")
 def list_claim_documents(
     claim_id: int,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_user_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
-    claim = db.query(Claim).filter(Claim.id == claim_id).first()
+    claim = (
+        db.query(Claim)
+        .filter(
+            Claim.id == claim_id,
+            Claim.owner_id == current_user.id,
+        )
+        .first()
+    )
 
     if claim is None:
         raise HTTPException(404, "Claim not found.")
 
     documents = (
         db.query(Document)
-        .filter(Document.claim_id == claim_id)
+        .filter(
+            Document.claim_id == claim_id,
+            Document.owner_id == current_user.id,
+        )
         .order_by(Document.created_at.desc())
         .all()
     )
@@ -348,3 +450,24 @@ def list_claim_documents(
             for item in documents
         ],
     }
+
+
+@router.get("/{document_id}")
+def get_document(
+    document_id: str,
+    db: Session = Depends(get_user_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    document = (
+        db.query(Document)
+        .filter(
+            Document.id == document_id,
+            Document.owner_id == current_user.id,
+        )
+        .first()
+    )
+
+    if document is None:
+        raise HTTPException(404, "Document not found.")
+
+    return document_response(document)

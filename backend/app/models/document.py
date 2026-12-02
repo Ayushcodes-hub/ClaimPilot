@@ -6,6 +6,7 @@ from sqlalchemy import (
     DateTime,
     JSON,
     Index,
+    Uuid,
 )
 from sqlalchemy.sql import func
 
@@ -16,6 +17,12 @@ class Document(Base):
     __tablename__ = "documents"
 
     id = Column(String(32), primary_key=True, index=True)
+
+    owner_id = Column(
+        Uuid(as_uuid=False),
+        nullable=False,
+        index=True,
+    )
 
     claim_id = Column(
         Integer,
@@ -40,7 +47,6 @@ class Document(Base):
     )
 
     classification_category = Column(String(50), nullable=True)
-
     extraction_result = Column(JSON, nullable=True)
 
     created_at = Column(

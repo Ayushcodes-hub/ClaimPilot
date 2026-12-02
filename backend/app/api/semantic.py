@@ -1,7 +1,8 @@
 ﻿from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from backend.app.database.connection import get_db
+from backend.app.database.connection import get_user_db
+from backend.app.core.security import get_current_user
 from backend.app.models.claim import Claim
 from backend.app.intelligence.semantic.engine import find_similar_claims
 
@@ -13,18 +14,29 @@ router = APIRouter(prefix="/api/semantic", tags=["Semantic Intelligence"])
 def analyze_claim_similarity(
     claim_id: int,
     top_k: int = Query(default=5, ge=1, le=20),
-    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_user_db),
 ):
     """Find semantically similar claims using a pretrained text encoder."""
 
-    source_claim = db.query(Claim).filter(Claim.id == claim_id).first()
+    source_claim = (
+        db.query(Claim)
+        .filter(
+            Claim.id == claim_id,
+            Claim.owner_id == current_user.id,
+        )
+        .first()
+    )
 
     if source_claim is None:
         raise HTTPException(status_code=404, detail="Claim not found.")
 
     candidates = (
         db.query(Claim)
-        .filter(Claim.id != claim_id)
+        .filter(
+            Claim.id != claim_id,
+            Claim.owner_id == current_user.id,
+        )
         .all()
     )
 

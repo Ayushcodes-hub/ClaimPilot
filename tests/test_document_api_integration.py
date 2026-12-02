@@ -1,4 +1,4 @@
-import hashlib
+﻿import hashlib
 from pathlib import Path
 import io
 
@@ -13,7 +13,9 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.app.main import app
-from backend.app.database.connection import Base, get_db
+from backend.app.database.connection import Base, get_db, get_user_db
+from backend.app.core.security import AuthenticatedUser, get_current_user
+from backend.app.services import supabase_storage
 from backend.app.core.config import settings
 from backend.app.models.claim import Claim
 from backend.app.models.document import Document
@@ -43,27 +45,79 @@ def database():
         engine.dispose()
 
 
+TEST_USER_ID = "11111111-1111-4111-8111-111111111111"
+
+FAKE_STORAGE_OBJECTS = {}
+
+
 @pytest.fixture
 def client(database, tmp_path, monkeypatch):
     upload_dir = tmp_path / "uploads"
     monkeypatch.setattr(settings, "UPLOAD_DIR", upload_dir)
     monkeypatch.setattr(settings, "MAX_UPLOAD_SIZE_MB", 15)
+    FAKE_STORAGE_OBJECTS.clear()
+
+    user = AuthenticatedUser(
+        id=TEST_USER_ID,
+        claims={"sub": TEST_USER_ID, "role": "authenticated"},
+        access_token="test-access-token",
+    )
 
     def override_get_db():
         yield database
 
+    def override_get_user_db():
+        yield database
+
+    async def fake_upload_object(
+        object_path, content, content_type, access_token
+    ):
+        assert access_token == "test-access-token"
+        FAKE_STORAGE_OBJECTS[object_path] = {
+            "content": content,
+            "content_type": content_type,
+        }
+
+    async def fake_create_signed_url(
+        object_path, access_token, expires_in=60
+    ):
+        assert access_token == "test-access-token"
+        assert object_path in FAKE_STORAGE_OBJECTS
+        return "https://storage.test/signed/" + object_path
+
+    async def fake_delete_object(object_path, access_token):
+        assert access_token == "test-access-token"
+        FAKE_STORAGE_OBJECTS.pop(object_path, None)
+
+    monkeypatch.setattr(
+        supabase_storage, "upload_object", fake_upload_object
+    )
+    monkeypatch.setattr(
+        supabase_storage, "create_signed_url", fake_create_signed_url
+    )
+    monkeypatch.setattr(
+        supabase_storage, "delete_object", fake_delete_object
+    )
+
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_user_db] = override_get_user_db
+    app.dependency_overrides[get_current_user] = lambda: user
+
     test_client = TestClient(app)
 
     try:
         yield test_client
     finally:
         app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_user_db, None)
+        app.dependency_overrides.pop(get_current_user, None)
+        FAKE_STORAGE_OBJECTS.clear()
 
 
 @pytest.fixture
 def claim(database):
     item = Claim(
+        owner_id=TEST_USER_ID,
         claim_number="CP-DOC-TEST-001",
         claimant_name="Integration Test Claimant",
         insurance_type="health",
@@ -128,8 +182,8 @@ def test_pdf_upload_persistence_retrieval_and_hash(client, database, claim):
         id=payload["document_id"]
     ).first()
     assert record is not None
-    assert Path(record.stored_path).is_file()
-    assert Path(record.stored_path).read_bytes() == content
+    assert record.stored_path in FAKE_STORAGE_OBJECTS
+    assert FAKE_STORAGE_OBJECTS[record.stored_path]["content"] == content
     assert record.file_size == len(content)
 
     get_response = client.get(
@@ -173,7 +227,7 @@ def test_docx_upload_extracts_paragraphs_and_tables(client, database, claim):
         id=payload["document_id"]
     ).first()
     assert record is not None
-    assert Path(record.stored_path).is_file()
+    assert record.stored_path in FAKE_STORAGE_OBJECTS
 
 
 def test_image_ocr_unavailable_is_persisted_for_review(
@@ -206,7 +260,7 @@ def test_image_ocr_unavailable_is_persisted_for_review(
     ).first()
     assert record is not None
     assert record.processing_status == "needs_review"
-    assert Path(record.stored_path).is_file()
+    assert record.stored_path in FAKE_STORAGE_OBJECTS
 
 
 def test_unsupported_extension_is_rejected_without_file(client, tmp_path):
@@ -324,7 +378,34 @@ def test_database_commit_failure_removes_uncommitted_file(
 
     assert response.status_code == 503
     assert database.query(Document).count() == 0
+    assert FAKE_STORAGE_OBJECTS == {}
     assert not list((tmp_path / "uploads").glob("*"))
+
+
+def test_document_download_returns_short_lived_signed_url(client, database):
+    item = Document(
+        id="a" * 32,
+        owner_id=TEST_USER_ID,
+        claim_id=None,
+        original_filename="private.pdf",
+        stored_filename="private.pdf",
+        stored_path=f"{TEST_USER_ID}/unassigned/private.pdf",
+        mime_type="application/pdf",
+        file_extension=".pdf",
+        file_size=10,
+        sha256="b" * 64,
+        processing_status="completed",
+        extraction_result={},
+    )
+    database.add(item)
+    database.commit()
+
+    FAKE_STORAGE_OBJECTS[item.stored_path] = {"content": b"%PDF-test", "content_type": "application/pdf"}
+    response = client.get(f"/api/documents/download/{item.id}")
+
+    assert response.status_code == 200, response.text
+    assert response.json()["expires_in"] == 60
+    assert response.json()["signed_url"].startswith("https://storage.test/signed/")
 
 
 def test_unknown_document_returns_404(client):

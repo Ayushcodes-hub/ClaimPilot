@@ -8,7 +8,8 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from backend.app.database.connection import get_db
+from backend.app.database.connection import get_user_db
+from backend.app.core.security import get_current_user
 from backend.app.models.claim import Claim
 
 from backend.app.schemas.claim import ClaimCreate, ClaimResponse
@@ -40,7 +41,8 @@ def claim_to_dict(claim):
 @router.post("/", response_model=ClaimResponse)
 def create_claim(
     payload: ClaimCreate,
-    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_user_db),
 ):
     if (
         payload.insurance_type == "health"
@@ -72,10 +74,13 @@ def create_claim(
     }
 
     try:
-        assessment = assess_claim(claim_data, db=db)
+        assessment = assess_claim(
+            claim_data, db=db, owner_id=current_user.id
+        )
 
         claim = Claim(
             **claim_data,
+            owner_id=current_user.id,
             status=(
                 "pending_review"
                 if assessment["review_required"]
@@ -100,9 +105,13 @@ def create_claim(
 def update_motor_details(
     claim_id: int,
     payload: MotorClaimFeatures,
-    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_user_db),
 ):
-    claim = db.query(Claim).filter(Claim.id == claim_id).first()
+    claim = db.query(Claim).filter(
+        Claim.id == claim_id,
+        Claim.owner_id == current_user.id,
+    ).first()
 
     if claim is None:
         raise HTTPException(404, "Claim not found.")
@@ -138,9 +147,12 @@ def list_claims(
     insurance_type: str | None = None,
     status: str | None = None,
     risk_level: str | None = None,
-    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_user_db),
 ):
-    query = db.query(Claim)
+    query = db.query(Claim).filter(
+        Claim.owner_id == current_user.id
+    )
 
     if insurance_type:
         insurance_type = insurance_type.strip().lower()
@@ -177,9 +189,13 @@ def list_claims(
 @router.get("/{claim_id}")
 def get_claim(
     claim_id: int,
-    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_user_db),
 ):
-    claim = db.query(Claim).filter(Claim.id == claim_id).first()
+    claim = db.query(Claim).filter(
+        Claim.id == claim_id,
+        Claim.owner_id == current_user.id,
+    ).first()
 
     if claim is None:
         raise HTTPException(404, "Claim not found.")
@@ -198,9 +214,13 @@ def get_claim(
 @router.post("/{claim_id}/analyze")
 def analyze_existing_claim(
     claim_id: int,
-    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_user_db),
 ):
-    claim = db.query(Claim).filter(Claim.id == claim_id).first()
+    claim = db.query(Claim).filter(
+        Claim.id == claim_id,
+        Claim.owner_id == current_user.id,
+    ).first()
 
     if claim is None:
         raise HTTPException(404, "Claim not found.")
@@ -210,6 +230,7 @@ def analyze_existing_claim(
             claim_to_dict(claim),
             db=db,
             exclude_claim_id=claim.id,
+            owner_id=current_user.id,
         )
 
         claim.risk_score = assessment["risk_score"]

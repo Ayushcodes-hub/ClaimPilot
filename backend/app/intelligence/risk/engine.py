@@ -26,7 +26,7 @@ def _parse_date(value: Any):
     return None
 
 
-def assess_claim(data: dict, db=None, exclude_claim_id=None) -> dict:
+def assess_claim(data: dict, db=None, exclude_claim_id=None, owner_id=None) -> dict:
     """
     Explainable preliminary claim-risk assessment.
     This is a deterministic rules engine, not a trained ML/DL model.
@@ -153,6 +153,11 @@ def assess_claim(data: dict, db=None, exclude_claim_id=None) -> dict:
             Claim.policy_number == policy,
             func.lower(Claim.insurance_type) == insurance_type,
         )
+
+        # In authenticated requests, duplicate checks must never compare
+        # claims belonging to another Supabase user.
+        if owner_id is not None:
+            query = query.filter(Claim.owner_id == owner_id)
 
         if exclude_claim_id is not None:
             query = query.filter(Claim.id != exclude_claim_id)
