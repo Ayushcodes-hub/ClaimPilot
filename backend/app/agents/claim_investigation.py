@@ -24,23 +24,88 @@ def _normalized(value):
     return str(value).strip().casefold() if value is not None else None
 
 
+def _document_relevance(document, claim):
+    """Determine whether a document is eligible for claim-field comparison."""
+    extraction = getattr(document, "extraction_result", None) or {}
+    classification = extraction.get("classification") or {}
+
+    category = (
+        getattr(document, "classification_category", None)
+        or classification.get("category")
+    )
+    classification_status = (
+        extraction.get("classification_status")
+        or classification.get("classification_status")
+    )
+
+    claim_type = str(
+        getattr(claim, "insurance_type", "") or ""
+    ).strip().casefold()
+
+    category = str(category or "").strip().casefold()
+
+    # Support documents uploaded before relevance metadata existed.
+    if not category:
+        relevance = "unclassified"
+    elif classification_status not in (None, "completed"):
+        relevance = (
+            "ambiguous"
+            if classification_status == "ambiguous"
+            else "classification_review"
+        )
+    elif category != claim_type:
+        relevance = "category_mismatch"
+    else:
+        relevance = "potentially_relevant"
+
+    return {
+        "classification_category": category or None,
+        "classification_status": classification_status or "legacy_record",
+        "relevance_status": relevance,
+    }
+
+
 def correlate_document_evidence(claim, documents):
-    """Correlate persisted extracted values; OCR remains unverified."""
+    """Compare only potentially relevant documents; OCR remains unverified."""
     comparisons = []
+    excluded = []
+
     for document in documents:
+        relevance = _document_relevance(document, claim)
+
+        if relevance["relevance_status"] != "potentially_relevant":
+            excluded.append({
+                "document_id": document.id,
+                "filename": document.original_filename,
+                **relevance,
+                "reason": (
+                    "Document was not compared because its classification "
+                    "does not establish compatibility with this claim."
+                ),
+                "human_verification_required": True,
+            })
+            continue
+
         extraction = document.extraction_result or {}
         information = extraction.get("insurance_information") or {}
-        fields = (("policy_number", claim.policy_number),
-                  ("claim_number", claim.claim_number))
+
+        fields = (
+            ("policy_number", claim.policy_number),
+            ("claim_number", claim.claim_number),
+        )
+
         rows = []
+
         for field, claim_value in fields:
             extracted = information.get(field)
+
             if not extracted or not claim_value:
                 status = "not_comparable"
             elif _normalized(extracted) == _normalized(claim_value):
                 status = "match"
             else:
                 status = "mismatch"
+
             rows.append({
                 "field": field,
                 "claim_value": claim_value,
@@ -48,19 +113,28 @@ def correlate_document_evidence(claim, documents):
                 "comparison": status,
                 "verification_status": "unverified_extraction",
             })
+
         comparisons.append({
             "document_id": document.id,
             "filename": document.original_filename,
             "comparisons": rows,
             "dates_found": information.get("dates_found", []),
             "amounts_found": information.get("amounts_found", []),
-            "classification": getattr(document, "classification_category", None),
+            **relevance,
             "human_verification_required": True,
         })
+
     return {
         "documents_examined": len(documents),
+        "eligible_documents": len(comparisons),
+        "excluded_documents": excluded,
+        "excluded_document_count": len(excluded),
         "document_evidence": comparisons,
-        "warning": "Extracted values are unverified. A mismatch is a verification request, not proof of fraud.",
+        "warning": (
+            "Only potentially relevant documents were compared. "
+            "Extracted values remain unverified. A mismatch is a "
+            "verification request, not proof of fraud."
+        ),
     }
 
 
@@ -90,6 +164,62 @@ def _available_tools(eligible, executed, groq_enabled):
     return [REPORT_AGENT] if groq_enabled and REPORT_AGENT not in executed else []
 
 
+
+def _planner_result_summary(results):
+    """Give the planner concise outcomes, never raw OCR or full agent payloads."""
+    summary = {}
+
+    for name, block in results.items():
+        if not isinstance(block, dict):
+            continue
+
+        item = {"status": block.get("status")}
+        result = block.get("result")
+
+        if name == "Risk Agent" and isinstance(result, dict):
+            item["findings"] = {
+                key: result.get(key)
+                for key in ("risk_score", "risk_level", "recommendation")
+                if result.get(key) is not None
+            }
+            reasons = result.get("risk_reasons", result.get("reasons", []))
+            item["reasons"] = [
+                str(reason)[:120] for reason in reasons[:3]
+            ] if isinstance(reasons, list) else []
+
+        elif name == "DL Agent" and isinstance(result, dict):
+            item["findings"] = {
+                key: result.get(key)
+                for key in (
+                    "status", "model_name", "model_score",
+                    "signal", "human_review_required"
+                )
+                if result.get(key) is not None
+            }
+
+        elif name == "Similarity Agent" and isinstance(result, list):
+            item["matches"] = [
+                {
+                    "similarity_score": match.get("similarity_score"),
+                    "status": match.get("status"),
+                }
+                for match in result[:3]
+                if isinstance(match, dict)
+            ]
+
+        elif name == "Document Agent" and isinstance(result, dict):
+            docs = result.get("documents", [])
+            item["documents_examined"] = len(docs) if isinstance(docs, list) else 0
+
+        elif name == "Evidence Agent" and isinstance(result, dict):
+            item["documents_examined"] = result.get("documents_examined", 0)
+            item["warning"] = str(result.get("warning", ""))[:160]
+
+        summary[name] = item
+
+    return summary
+
+
 def _planner_decision(state, available):
     """Ask Groq to choose the next allowlisted investigation tool."""
     if not settings.GROQ_API_KEY:
@@ -102,7 +232,7 @@ def _planner_decision(state, available):
     observations = {
         "claim_context": state["claim_context"],
         "completed_agents": state["completed"],
-        "agent_results": state["results"],
+        "agent_results": _planner_result_summary(state["results"]),
         "available_tools": available,
         "instruction": (
             "Choose the single most useful next tool based on the evidence and gaps. "
@@ -117,12 +247,12 @@ def _planner_decision(state, available):
         model=settings.GROQ_MODEL,
         messages=[
             {"role": "system", "content": "You are ClaimPilot's bounded investigation planner. Select only from the supplied allowlist. Return valid JSON only."},
-            {"role": "user", "content": json.dumps(observations, default=str, ensure_ascii=False)[:18000]},
+            {"role": "user", "content": json.dumps(observations, default=str, ensure_ascii=False)[:6000]},
         ],
         response_format={"type": "json_object"},
         include_reasoning=False,
         reasoning_effort="low",
-        max_completion_tokens=1000,
+        max_completion_tokens=180,
         temperature=0.1,
     )
     raw = response.choices[0].message.content or "{}"
@@ -150,7 +280,7 @@ def run_investigation(claim, claim_data, candidates, documents, db, owner_id):
             "claim_id": claim.id,
             "insurance_type": claim.insurance_type,
             "claimed_amount": claim.claimed_amount,
-            "description": (claim.description or "")[:2000],
+            "description": (claim.description or "")[:500],
             "motor_details_available": isinstance(claim.motor_details, dict) and bool(claim.motor_details),
             "documents_count": len(documents),
             "same_owner_motor_candidates": len(candidates),
@@ -287,17 +417,40 @@ def run_investigation(claim, claim_data, candidates, documents, db, owner_id):
             ))
         elif selected == "Document Agent":
             def inspect_documents():
-                return {
-                    "source": "persisted_document_extraction",
-                    "ocr_reprocessed": False,
-                    "documents": [{
+                summaries = []
+
+                for doc in documents:
+                    extraction = doc.extraction_result or {}
+                    classification = extraction.get("classification") or {}
+                    relevance = _document_relevance(doc, claim)
+
+                    summaries.append({
                         "document_id": doc.id,
                         "filename": doc.original_filename,
                         "processing_status": doc.processing_status,
-                        "classification_category": getattr(doc, "classification_category", None),
-                        "extraction_result": doc.extraction_result or {},
+                        "classification_category": (
+                            relevance["classification_category"]
+                        ),
+                        "classification_status": (
+                            relevance["classification_status"]
+                        ),
+                        "relevance_status": relevance["relevance_status"],
+                        "category_evidence": (
+                            classification.get("category_evidence", [])
+                            if isinstance(classification, dict) else []
+                        ),
                         "human_verification_required": True,
-                    } for doc in documents],
+                    })
+
+                return {
+                    "source": "persisted_document_classification",
+                    "ocr_reprocessed": False,
+                    "documents_examined": len(summaries),
+                    "documents": summaries,
+                    "warning": (
+                        "Document extraction does not establish relevance "
+                        "or verify the authenticity of evidence."
+                    ),
                 }
             execute(selected, inspect_documents)
         elif selected == "Evidence Agent":

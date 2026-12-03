@@ -17,8 +17,12 @@ import {
 import { apiFetch } from "./lib/api";
 import { supabase } from "./lib/supabase";
 import "./App.css";
+import DiscoverClaimPilot from "./DiscoverClaimPilot";
 
 const NAV = [
+  { title: "EXPLORE", items: [
+    { id: "discover", label: "Discover ClaimPilot", icon: Sparkles },
+  ]},
   { title: "WORKSPACE", items: [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "claims", label: "Claims", icon: ClipboardCheck },
@@ -144,7 +148,7 @@ function ClaimTable({ claims, onOpen, compact = false }) {
   </table></div>;
 }
 
-function AuthScreen() {
+function AuthScreen({ onDiscover }) {
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -183,7 +187,8 @@ function AuthScreen() {
       <div className="auth-hero-bottom"><span>01 — TRUST THROUGH TRANSPARENCY</span><span>CLAIMPILOT / INDIA</span></div>
     </section>
     <section className="auth-form-side">
-      <div className="auth-form-box">
+      <div className="auth-form-box" id="auth-form">
+        <button type="button" onClick={onDiscover} style={{border:0,background:"transparent",padding:0,marginBottom:24,color:"#456b50",cursor:"pointer",fontWeight:600}}>← Back to Discover</button>
         <span className="eyebrow">YOUR WORKSPACE AWAITS</span>
         <h2>{mode === "login" ? "Welcome back." : "Create your account."}</h2>
         <p className="auth-description">{mode === "login" ? "Sign in to continue your investigations." : "Set up your ClaimPilot workspace access."}</p>
@@ -208,7 +213,8 @@ function AuthScreen() {
 function App() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const [active, setActive] = useState("overview");
+  const [showLogin, setShowLogin] = useState(false);
+  const [active, setActive] = useState("discover");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [claims, setClaims] = useState([]);
@@ -446,7 +452,7 @@ function App() {
 
   async function logout() {
     await supabase.auth.signOut();
-    setSelected(null); setClaims([]); setDocuments([]); setActive("overview");
+    setSelected(null); setClaims([]); setDocuments([]); setActive("discover"); setShowLogin(false);
   }
 
   function go(id) {
@@ -468,7 +474,9 @@ function App() {
   }, [active, claims, loading]);
 
   if (!authReady) return <div className="boot-screen"><div className="boot-mark"><ShieldCheck size={28}/></div><span>Preparing your workspace</span></div>;
-  if (!session) return <AuthScreen />;
+  if (!session) return showLogin
+    ? <AuthScreen onDiscover={() => setShowLogin(false)} />
+    : <DiscoverClaimPilot publicView onNavigate={() => setShowLogin(true)} />;
 
   const currentDocs = selected ? documents.filter(d => String(d.claim_id) === String(selected.id)) : documents;
 
@@ -483,8 +491,8 @@ function App() {
         </button>
         <button className="sidebar-mobile-close" onClick={() => setSidebarOpen(false)}><X size={18}/></button>
       </div>
-      <div className="workspace-caption">{!collapsed && "WORKSPACE"}</div>
-      <nav className="sidebar-nav">
+
+      <nav className="sidebar-nav" aria-label="Primary navigation">
         {NAV.map(group => <div className="nav-group" key={group.title}>
           {!collapsed && <div className="nav-group-title">{group.title}</div>}
           {group.items.map(item => {
@@ -521,6 +529,7 @@ function App() {
       </header>
 
       <div className="page-content">
+        {active === "discover" && <DiscoverClaimPilot onNavigate={go} />}
         {active === "overview" && <>
           <SectionHeading eyebrow="YOUR CLAIMS AT A GLANCE" title="A clearer view of every claim."
             description="An evidence-led workspace for understanding claims, identifying risk signals and supporting fair review."
@@ -611,7 +620,7 @@ function App() {
             </section>
           </div>
           <section className="panel table-panel reveal"><div className="panel-head"><div><span className="eyebrow">DOCUMENT REGISTER</span><h2>Uploaded documents</h2></div><span className="result-count">{documents.length} loaded records</span></div>
-            {documents.length ? <div className="document-list">{documents.map((d,i)=><div className="document-row" key={d.document_id || d.id || i}><span className="document-icon"><FileText size={18}/></span><div><strong>{d.original_filename || d.name || "Claim document"}</strong><small>{d.processing_status || d.status || "Uploaded"} · {d.mime_type || "File"}</small></div><span className="document-size">{d.file_size ? `${(d.file_size/1024).toFixed(0)} KB` : ""}</span></div>)}</div> : <Empty icon={FolderOpen} title="Your document register is empty" text="Upload a document and associate it with a claim to see it here."/>}
+            {documents.length ? <div className="document-list">{documents.map((d,i)=><div className="document-row" key={d.document_id || d.id || i}><span className="document-icon"><FileText size={18}/></span><div><strong>{d.original_filename || d.name || "Claim document"}</strong><small>{d.processing_status || d.status || "Uploaded"} ? {(d.relevance_status || "review_required").replaceAll("_", " ")} ? {(d.classification_category || "unclassified").replaceAll("_", " ")}</small></div><span className="document-size">{d.file_size ? `${(d.file_size/1024).toFixed(0)} KB` : ""}</span></div>)}</div> : <Empty icon={FolderOpen} title="Your document register is empty" text="Upload a document and associate it with a claim to see it here."/>}
           </section>
         </>}
 
@@ -706,7 +715,7 @@ function App() {
           {selected.aiReview && <ResultBlock title="AI reviewer output" data={selected.aiReview}/>}
           {selected.agent && <ResultBlock title="Agent investigation" data={selected.agent}/>}
           <section className="drawer-section"><div className="panel-head"><h3>Associated documents</h3><Button icon={Upload} onClick={()=>{setUploadClaimId(String(selected.id));setSelected(null);go("documents");}}>Upload</Button></div>
-            {currentDocs.length ? currentDocs.map((d,i)=><div className="mini-doc" key={d.document_id||i}><FileText size={15}/><span>{d.original_filename||"Claim document"}</span><small>{d.processing_status||"Uploaded"}</small></div>) : <p>No documents are currently listed for this claim.</p>}
+            {currentDocs.length ? currentDocs.map((d,i)=><div className="mini-doc" key={d.document_id||i}><FileText size={15}/><span>{d.original_filename||"Claim document"}</span><small>{d.processing_status || "Uploaded"} ? {(d.relevance_status || "review required").replaceAll("_", " ")}</small></div>) : <p>No documents are currently listed for this claim.</p>}
           </section>
           <div className="human-note"><ShieldCheck size={17}/><span>All AI and model outputs are advisory. Final claim decisions remain with authorised human investigators.</span></div>
         </>}
@@ -1166,7 +1175,7 @@ function InsuranceKnowledge() {
                   <p>{section.description}</p>
                 </div>
                 <span className="ecosystem-toggle-icon">
-                  {isOpen ? "−" : "+"}
+                  {isOpen ? "âˆ’" : "+"}
                 </span>
               </button>
 

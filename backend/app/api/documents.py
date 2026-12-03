@@ -108,6 +108,15 @@ def document_response(document):
         "sha256": document.sha256,
         "processing_status": document.processing_status,
         "classification_category": document.classification_category,
+        "classification_status": (
+            (document.extraction_result or {}).get("classification_status")
+        ),
+        "relevance_status": (
+            (document.extraction_result or {}).get("relevance_status")
+        ),
+        "relevance_message": (
+            (document.extraction_result or {}).get("relevance_message")
+        ),
         "created_at": (
             document.created_at.isoformat()
             if document.created_at else None
@@ -269,6 +278,53 @@ async def upload_document(
             else None
         )
 
+        classification_status = (
+            classification.get("classification_status")
+            if isinstance(classification, dict)
+            else "classification_unavailable"
+        )
+
+        claim_type = (
+            str(claim.insurance_type or "").strip().casefold()
+            if claim else None
+        )
+
+        if claim is None:
+            relevance_status = "unassigned"
+            relevance_message = "Document is not associated with a claim."
+        elif not category:
+            relevance_status = (
+                "ambiguous"
+                if classification_status == "ambiguous"
+                else "unclassified"
+            )
+            relevance_message = (
+                "No reliable insurance category was established. "
+                "Manual document review is required."
+            )
+        elif classification_status != "completed":
+            relevance_status = "classification_review"
+            relevance_message = (
+                "Classification requires review before evidence comparison."
+            )
+        elif str(category).strip().casefold() != claim_type:
+            relevance_status = "category_mismatch"
+            relevance_message = (
+                "The detected insurance category differs from the "
+                "associated claim type. This document was not verified "
+                "as relevant evidence."
+            )
+        else:
+            relevance_status = "potentially_relevant"
+            relevance_message = (
+                "The detected category matches the claim type. "
+                "Document contents still require human verification."
+            )
+
+        extracted["classification_status"] = classification_status
+        extracted["relevance_status"] = relevance_status
+        extracted["relevance_message"] = relevance_message
+
         claim_folder = str(claim.id) if claim else "unassigned"
         object_path = (
             f"{current_user.id}/{claim_folder}/{stored_filename}"
@@ -314,6 +370,10 @@ async def upload_document(
             "claim_id": record.claim_id,
             "sha256": record.sha256,
             "processing_status": record.processing_status,
+            "classification_category": record.classification_category,
+            "classification_status": classification_status,
+            "relevance_status": relevance_status,
+            "relevance_message": relevance_message,
         }
 
     except HTTPException:

@@ -106,6 +106,136 @@ def parse_json_response(content):
     return parsed
 
 
+
+def _short_text(value, limit=200):
+    if value is None:
+        return None
+    return str(value).strip()[:limit]
+
+
+def _short_list(value, limit=5, text_limit=200):
+    if not isinstance(value, list):
+        return []
+    return [
+        _short_text(item, text_limit)
+        for item in value[:limit]
+        if item is not None
+    ]
+
+
+def _compact_investigation_context(context):
+    """Keep decision-relevant findings; exclude raw OCR and verbose traces."""
+    if not isinstance(context, dict):
+        return {}
+
+    compact = {}
+
+    document_block = context.get("document_analysis") or {}
+    document_result = (
+        document_block.get("result", {})
+        if isinstance(document_block, dict) else {}
+    )
+    documents = (
+        document_result.get("documents", [])
+        if isinstance(document_result, dict) else []
+    )
+
+    compact_documents = []
+    for doc in documents[:5]:
+        if not isinstance(doc, dict):
+            continue
+
+        extraction = doc.get("extraction_result") or {}
+        information = (
+            extraction.get("insurance_information") or {}
+            if isinstance(extraction, dict) else {}
+        )
+
+        compact_documents.append({
+            "processing_status": _short_text(doc.get("processing_status"), 40),
+            "classification": _short_text(doc.get("classification_category"), 60),
+            "extracted_fields": {
+                key: _short_text(information.get(key), 80)
+                for key in (
+                    "insurance_type", "claim_number",
+                    "policy_number", "incident_date", "claimed_amount"
+                )
+                if information.get(key) is not None
+            },
+            "human_verification_required": True,
+        })
+
+    compact["document_analysis"] = {
+        "status": _short_text(document_block.get("status"), 30)
+        if isinstance(document_block, dict) else "unavailable",
+        "documents_examined": len(documents),
+        "documents": compact_documents,
+        "raw_ocr_included": False,
+    }
+
+    evidence_block = context.get("evidence_correlation") or {}
+    evidence_result = (
+        evidence_block.get("result", {})
+        if isinstance(evidence_block, dict) else {}
+    )
+    evidence_rows = (
+        evidence_result.get("document_evidence", [])
+        if isinstance(evidence_result, dict) else []
+    )
+
+    compact_evidence = []
+    for document in evidence_rows[:5]:
+        if not isinstance(document, dict):
+            continue
+        comparisons = document.get("comparisons", [])
+        compact_evidence.append({
+            "comparisons": [
+                {
+                    "field": _short_text(row.get("field"), 40),
+                    "comparison": _short_text(row.get("comparison"), 30),
+                    "verification_status": _short_text(
+                        row.get("verification_status"), 40
+                    ),
+                }
+                for row in comparisons[:5]
+                if isinstance(row, dict)
+            ],
+            "human_verification_required": True,
+        })
+
+    compact["evidence_correlation"] = {
+        "documents_examined": (
+            evidence_result.get("documents_examined", 0)
+            if isinstance(evidence_result, dict) else 0
+        ),
+        "document_evidence": compact_evidence,
+        "warning": "Extracted values are unverified; mismatches require human verification.",
+    }
+
+    trace = context.get("planner_trace", [])
+    compact["planner_trace"] = [
+        {
+            "agent": _short_text(item.get("agent"), 50),
+            "status": _short_text(item.get("status"), 30),
+        }
+        for item in trace[-5:]
+        if isinstance(item, dict)
+    ] if isinstance(trace, list) else []
+
+    observations = context.get("planner_observations", [])
+    compact["planner_observations"] = [
+        {
+            "selected_agent": _short_text(item.get("selected_agent"), 50),
+            "planner_source": _short_text(item.get("planner_source"), 50),
+            "reason": _short_text(item.get("reason"), 120),
+        }
+        for item in observations[-4:]
+        if isinstance(item, dict)
+    ] if isinstance(observations, list) else []
+
+    return compact
+
+
 def review_claim(
     claim,
     risk_assessment,
@@ -135,36 +265,36 @@ def review_claim(
             )
         }
 
+    risk_reasons = risk_assessment.get(
+        "risk_reasons",
+        risk_assessment.get("reasons", [])
+    )
+
     context = {
         "insurance_type": claim.get("insurance_type"),
         "incident_date": claim.get("incident_date"),
         "claimed_amount": claim.get("claimed_amount"),
-        "description": str(
-            claim.get("description") or ""
-        )[:5000],
-
+        "description": str(claim.get("description") or "")[:1200],
         "rule_based_risk": {
             "score": risk_assessment.get("risk_score"),
             "level": risk_assessment.get("risk_level"),
-            "reasons": risk_assessment.get(
-                "risk_reasons",
-                risk_assessment.get("reasons", [])
-            ),
-            "recommendation": risk_assessment.get(
-                "recommendation"
+            "reasons": _short_list(risk_reasons, limit=8, text_limit=180),
+            "recommendation": _short_text(
+                risk_assessment.get("recommendation"), 250
             ),
         },
-
         "structured_model_signal": structured_signal,
-        "investigation_context": investigation_context or {},
-
+        "investigation_context": _compact_investigation_context(
+            investigation_context
+        ),
         "similar_claims": [
             {
                 "insurance_type": item.get("insurance_type"),
                 "similarity_score": item.get("similarity_score"),
                 "status": item.get("status"),
             }
-            for item in (similar_claims or [])[:5]
+            for item in (similar_claims or [])[:3]
+            if isinstance(item, dict)
         ],
     }
 
@@ -227,7 +357,7 @@ def review_claim(
             include_reasoning=False,
             reasoning_effort="low",
 
-            max_completion_tokens=3000,
+            max_completion_tokens=1200,
             temperature=0.1,
         )
 
