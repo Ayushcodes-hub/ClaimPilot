@@ -1,610 +1,1264 @@
 # ClaimPilot
-### Agentic AI & Deep Learning-Powered Motor Insurance Claims Intelligence Platform
+## Agentic AI-Powered Motor Insurance Claims Investigation & Intelligence Platform
 
 <p align="center">
-  <strong>From Claim Data to Intelligent Investigation.</strong>
+  **An Intelligent Multi-Agent System for Evidence-Driven Insurance Investigation**
 </p>
 
 <p align="center">
-  <a href="https://claimpilot-xi.vercel.app/"><strong>🌐 LIVE APPLICATION</strong></a>
-  &nbsp; • &nbsp;
-  <a href="https://github.com/Ayushcodes-hub/ClaimPilot"><strong>💻 GITHUB REPOSITORY</strong></a>
+  [![Live Application](https://img.shields.io/badge/🌐_LIVE_APPLICATION-Visit_ClaimPilot-2563EB?style=for-the-badge)](https://claimpilot-xi.vercel.app/)
+  [![GitHub Repository](https://img.shields.io/badge/GITHUB-View_Repository-181717?style=for-the-badge&logo=github)](https://github.com/Ayushcodes-hub/ClaimPilot)
+</p>
+
+<p align="center">
+  ![Agentic AI](https://img.shields.io/badge/Architecture-Agentic_AI-7C3AED?style=flat-square)
+  ![Deep Learning](https://img.shields.io/badge/Intelligence-Deep_Learning-0891B2?style=flat-square)
+  ![Python](https://img.shields.io/badge/Python-Backend-3776AB?style=flat-square&logo=python&logoColor=white)
+  ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?style=flat-square&logo=fastapi&logoColor=white)
+  ![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=flat-square&logo=react&logoColor=black)
+  ![Supabase](https://img.shields.io/badge/Supabase-Database-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+  ![Groq](https://img.shields.io/badge/Groq-LLM_Inference-F55036?style=flat-square)
+  ![Vercel](https://img.shields.io/badge/Vercel-Deployment-000000?style=flat-square&logo=vercel&logoColor=white)
 </p>
 
 ---
 
-## 1. Introduction
+## 1. Project Overview
 
-**ClaimPilot** is an Agentic AI-powered motor insurance claims intelligence and investigation platform that combines autonomous AI workflows, Deep Learning, Generative AI, Natural Language Processing, Transformer architectures, semantic intelligence, and intelligent document processing.
+**ClaimPilot is an Agentic AI-powered motor insurance claims investigation and intelligence platform that uses a coordinated system of specialized AI agents to analyze claim information, examine supporting evidence, identify investigation indicators, and generate structured, contextual investigation reports.**
 
-Motor insurance claim investigation is a complex, information-intensive process. Investigators must examine claim records, accident descriptions, policy information, financial details, supporting documents, and other available evidence before developing an understanding of a case.
+Insurance claim investigation is a complex process involving multiple information sources, including:
 
-Traditional workflows can involve repetitive document reviews, manual information extraction, cross-referencing records, identifying inconsistencies, and preparing investigation summaries.
+- Claimant and policy information.
+- Accident and incident descriptions.
+- Vehicle and motor-related details.
+- Financial claim information.
+- Supporting insurance documents.
+- Historical claim records.
+- Extracted document information.
+- Risk and investigation indicators.
 
-ClaimPilot introduces an intelligent, agent-oriented approach to this process.
+Traditional investigation workflows frequently require professionals to manually review these sources, compare information, identify inconsistencies, and prepare reports.
 
-Rather than functioning as a conventional chatbot that simply responds to questions, ClaimPilot is designed around an **Agentic AI architecture** in which intelligent components can interpret user objectives, work with available claim context, coordinate investigation tasks, invoke specialized analytical capabilities, and generate contextual results.
+ClaimPilot approaches this challenge through **Agentic AI**.
 
-The platform brings together multiple complementary technologies:
+Instead of depending on a single chatbot to answer questions, ClaimPilot introduces a bounded, evidence-driven multi-agent investigation architecture. A planning component coordinates specialized agents, selects appropriate investigation operations, observes their outputs, and determines subsequent actions.
 
-- **Agentic AI:** Goal-oriented, multi-step AI-assisted investigation workflows.
-- **Deep Learning:** Transformer-based neural architectures for structured claim analysis.
-- **Generative AI:** Contextual reasoning, explanations, and conversational assistance.
-- **Natural Language Processing:** Understanding and processing insurance-related text.
-- **Semantic Intelligence:** Meaning-based comparison using sentence embeddings.
-- **Document Intelligence:** Information extraction from PDFs, Word documents, and images.
-- **Risk Assessment:** Configurable rule-based evaluation and analytical indicators.
-- **Human-in-the-loop investigation:** Investigator oversight and decision authority.
+The system combines:
 
-The objective is to transform fragmented insurance claim information into structured, contextual, and actionable investigation intelligence.
+- Multi-agent AI orchestration.
+- Dynamic LLM-powered investigation planning.
+- Specialized investigation agents.
+- Deep Learning-based structured claim analysis.
+- Semantic similarity and Natural Language Processing.
+- Automated document extraction and classification.
+- Evidence correlation and verification.
+- Explainable rule-based risk assessment.
+- Generative AI investigation reporting.
+- Conversational AI assistance.
+- Authenticated claim and document management.
+- Human-supervised investigation workflows.
 
-**ClaimPilot is designed as a decision-support platform.** Its AI agents, Deep Learning outputs, and risk indicators assist investigators; they do not independently establish fraud or make final claim approval or rejection decisions.
+The central objective is to transform fragmented insurance information into structured investigation intelligence through coordinated AI operations.
+
+### Project Identity
+
+| Attribute | Description |
+|---|---|
+| Project | ClaimPilot |
+| Primary domain | InsurTech |
+| Primary architecture | Agentic AI |
+| Application | Motor insurance claims investigation |
+| AI paradigm | Multi-agent orchestration |
+| Language intelligence | Generative AI and NLP |
+| Neural analysis | FT-Transformer |
+| Semantic engine | Sentence Transformers |
+| Document intelligence | OCR, extraction, and classification |
+| Backend | Python and FastAPI |
+| Frontend | React and Vite |
+| Database | PostgreSQL through Supabase |
+| LLM inference | Groq API |
+
+**Important:** ClaimPilot is an investigation-support system. Its AI-generated findings, analytical signals, and recommendations support authorized human investigators. They are not independent proof of fraud or automatic claim adjudication.
 
 ---
 
 ## 2. Live Application
 
+Experience the ClaimPilot application:
+
 <p align="center">
-  <a href="https://claimpilot-xi.vercel.app/">
-    <strong>https://claimpilot-xi.vercel.app/</strong>
-  </a>
+
+[![OPEN CLAIMPILOT](https://img.shields.io/badge/OPEN_CLAIMPILOT-Launch_Live_Website-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://claimpilot-xi.vercel.app/)
+
 </p>
 
----
+**Website:** https://claimpilot-xi.vercel.app/
 
-## 3. The Core Idea: Agentic AI for Insurance Investigation
-
-The defining feature of ClaimPilot is its Agentic AI approach.
-
-A conventional conversational assistant generally follows a question-and-answer interaction pattern. An agentic system goes further: it can interpret an objective, identify relevant information, select appropriate capabilities, perform a sequence of tasks, and synthesize the results.
-
-ClaimPilot is designed to apply this paradigm to motor insurance investigation.
-
-### What makes ClaimPilot agentic?
-
-Its agent-oriented approach focuses on five fundamental capabilities.
-
-**1. Goal Interpretation**
-
-The system interprets the authenticated user's request and determines the relevant claim-related context and information required to address it.
-
-**2. Contextual Information Access**
-
-The AI assistant works with available claim records, relevant statuses, risk indicators, and supporting information rather than relying solely on generic knowledge.
-
-**3. Tool-Oriented Execution**
-
-An agentic investigation workflow can coordinate specialized operations such as document processing, claim information retrieval, semantic comparison, and analytical evaluation.
-
-**4. Multi-Step Reasoning**
-
-Investigation questions may require multiple stages of analysis. The system is designed to organize relevant findings and synthesize them into a coherent response.
-
-**5. Contextual Response Generation**
-
-The final output is intended to communicate findings in a clear, structured, and understandable format, helping investigators determine what deserves further attention.
-
-### Agentic AI versus conventional chatbot interaction
-
-| Conventional chatbot | ClaimPilot's agentic approach |
-|---|---|
-| Primarily question and answer | Goal-oriented investigation assistance |
-| Responds to direct prompts | Organizes multi-step tasks |
-| Primarily conversational | Conversational and tool-oriented |
-| Limited to supplied conversational context | Designed to use relevant claim context |
-| Produces general responses | Produces claim-focused insights |
-| Primarily text generation | Coordinates specialized intelligence capabilities |
-
-The key distinction is that ClaimPilot treats AI as an investigation assistant capable of coordinating analytical operations, rather than merely a text-generation interface.
+**Source Code:** https://github.com/Ayushcodes-hub/ClaimPilot
 
 ---
 
-## 4. Core Features
+## 3. Why Agentic AI for Insurance?
 
-### 4.1 Agentic AI Investigation Assistant
+Insurance investigation is not a single-step problem.
 
-The ClaimPilot Copilot serves as the conversational intelligence layer of the platform.
+Consider an investigator examining a motor insurance claim. The investigation may require:
 
-It is designed to help authenticated users interact with claim information through natural language while supporting structured investigation workflows.
+1. Understanding the claim and its context.
+2. Reviewing available claim attributes.
+3. Evaluating configured risk indicators.
+4. Analyzing structured vehicle information.
+5. Comparing the claim with relevant historical records.
+6. Examining uploaded documents.
+7. Extracting relevant information.
+8. Comparing extracted values with claim records.
+9. Synthesizing the findings into an investigation report.
 
-**Key capabilities:**
+A conventional chatbot generally responds to a prompt. It does not inherently coordinate all these operations.
 
-- Interpret investigation-related objectives.
-- Understand claim-specific questions.
-- Retrieve and use relevant available claim context.
-- Coordinate specialized analytical tasks.
-- Assist with document-related investigation.
-- Explain claim statuses and risk indicators.
-- Synthesize findings into readable responses.
-- Provide contextual claim portfolio explanations.
+An agentic system introduces a different approach.
 
-The agentic approach emphasizes task orchestration, contextual information, and tool-oriented assistance.
+It can interpret an objective, select specialized operations, execute them within defined boundaries, observe their results, and coordinate subsequent operations.
 
-### 4.2 Generative AI and Contextual Reasoning
+### ClaimPilot's Agentic Approach
 
-ClaimPilot integrates Large Language Model capabilities through the Groq API.
+ClaimPilot implements an investigation-oriented architecture built around:
 
-The language-model layer supports natural-language understanding and response generation.
+- An intake and context preparation stage.
+- A dynamic planning mechanism.
+- Specialized investigation agents.
+- Allowlisted tool execution.
+- Result collection and observations.
+- Bounded replanning.
+- Final AI-assisted investigation reporting.
+- Mandatory human review.
 
-Its intended applications include:
+The system is designed to select investigation operations based on available information rather than blindly executing every possible operation.
 
-- Conversational claim assistance.
-- Investigation summaries.
-- Contextual explanations.
-- Natural-language interpretation of structured information.
-- Document-related assistance.
-- Multi-step analytical response synthesis.
+For example:
 
-The LLM acts as a reasoning and language-generation component within the broader platform architecture. It is complemented by structured data, application logic, and specialized analytical components.
+- If structured motor details are unavailable, the Deep Learning agent is not eligible to run.
+- If no relevant candidate claims exist, semantic comparison is skipped.
+- If no documents are linked, document and evidence agents are skipped.
+- If the Groq service is unavailable, deterministic fallback planning can still coordinate eligible specialist operations.
 
-### 4.3 Deep Learning-Based Structured Claim Analysis
-
-ClaimPilot incorporates the **FT-Transformer architecture** for structured or tabular claim analysis.
-
-FT-Transformer is a Transformer-based neural architecture designed for tabular data.
-
-Unlike conventional sequence-based language processing, tabular Transformers learn representations of structured features and use attention mechanisms to model relationships between them.
-
-In a motor insurance context, structured information can include claim attributes, financial information, policy-related fields, and other available variables.
-
-**Why FT-Transformer?**
-
-- Transformer-based feature representation.
-- Attention-based modeling of relationships between structured attributes.
-- Ability to capture interactions among tabular features.
-- A neural approach to structured insurance data analysis.
-- A complementary analytical component within an agentic investigation workflow.
-
-The model's outputs can support claim analysis and investigation prioritization, subject to appropriate training, validation, and calibration.
-
-### 4.4 Semantic Intelligence and NLP
-
-ClaimPilot integrates Sentence Transformers to understand relationships between textual information.
-
-The `all-MiniLM-L6-v2` model produces dense vector embeddings that represent semantic information.
-
-These embeddings enable comparison based on meaning rather than requiring exact keyword matches.
-
-**Applications:**
-
-- Comparing accident descriptions.
-- Identifying semantically related statements.
-- Finding related textual information.
-- Supporting document comparisons.
-- Detecting potentially relevant similarities between claim narratives.
-
-Semantic similarity is a supporting investigation signal. Similarity alone does not establish duplicate claims, fraud, or intentional misconduct.
-
-### 4.5 Intelligent Document Processing
-
-Insurance investigations involve information distributed across different file formats.
-
-ClaimPilot incorporates document-processing capabilities to support the conversion of unstructured information into usable digital content.
-
-Supported technologies include:
-
-- **PyMuPDF:** PDF text extraction and document processing.
-- **python-docx:** Microsoft Word document processing.
-- **Pillow:** Image manipulation and preprocessing.
-- **pytesseract:** Optical Character Recognition.
-
-The document intelligence workflow can support:
-
-1. Document ingestion.
-2. Format-specific processing.
-3. Text extraction.
-4. OCR for image-based information.
-5. Text preparation.
-6. Downstream semantic and AI-assisted analysis.
-
-This creates a bridge between unstructured insurance documents and intelligent investigation workflows.
-
-### 4.6 Rule-Based Risk Intelligence
-
-ClaimPilot incorporates a configurable rule-based risk evaluation approach.
-
-This component evaluates available claim attributes and configured conditions to highlight indicators that may deserve additional investigation.
-
-Possible areas of evaluation include:
-
-- Claim characteristics.
-- Financial indicators.
-- Policy-related information.
-- Document inconsistencies.
-- Relevant claim attributes.
-- Other configured investigation conditions.
-
-Rule-based evaluation provides a complementary and interpretable analytical layer alongside Deep Learning and Generative AI.
-
-Risk indicators are not equivalent to calibrated fraud probabilities.
-
-### 4.7 Claim Portfolio Intelligence
-
-The platform provides a centralized environment for understanding available claim information.
-
-Dashboard-oriented functionality includes:
-
-- Claim portfolio visibility.
-- Claim status monitoring.
-- Risk indicator presentation.
-- Investigation-related information.
-- Analytical visualizations.
-- Access to relevant platform modules.
-
-### 4.8 Secure Authentication and Data Management
-
-ClaimPilot integrates Supabase services for authentication, database management, and document storage.
-
-The platform uses:
-
-- Supabase Auth for identity management.
-- PostgreSQL for relational data persistence.
-- Supabase Storage for file management.
-- Row Level Security for database access control.
-
-These services provide the data foundation for the application.
+This makes the architecture context-aware and evidence-driven.
 
 ---
 
-## 5. Technology Stack
+## 4. Multi-Agent Architecture
 
-ClaimPilot brings together modern frontend engineering, backend development, Agentic AI, Deep Learning, NLP, and cloud infrastructure.
+ClaimPilot's investigation system contains eight named agent roles.
 
-### Frontend Engineering
-
-| Technology | Role |
+| Agent | Primary responsibility |
 |---|---|
-| React 19 | Component-based user interface |
-| Vite 8 | Development server and production build tooling |
-| JavaScript | Application logic |
-| React Router 7 | Client-side navigation |
-| Recharts 3 | Interactive data visualization |
-| Lucide React | Icon system |
-| CSS | UI styling and presentation |
-| Supabase JavaScript SDK | Frontend Supabase integration |
+| Intake Agent | Establishes investigation context and available information |
+| Planning Agent | Selects the next appropriate investigation operation |
+| Risk Agent | Evaluates configured risk conditions |
+| DL Agent | Executes the structured motor claim neural model |
+| Similarity Agent | Identifies semantically similar claims |
+| Document Agent | Processes and analyzes available documents |
+| Evidence Agent | Correlates extracted document information with claim records |
+| Groq Investigation Agent | Synthesizes findings into a structured investigation report |
 
-### Backend Engineering
+### 4.1 Intake Agent
 
-| Technology | Role |
-|---|---|
-| Python | Backend programming language |
-| FastAPI | REST API development |
-| Uvicorn | ASGI server |
-| Pydantic | Request validation and data serialization |
-| SQLAlchemy | Database interaction and ORM |
-| NumPy | Numerical computation |
-| Pandas | Structured data preparation and processing |
+The Intake Agent establishes the context required for an investigation.
 
-### Agentic AI and Generative AI
+It works with the claim information supplied by the application, including:
 
-| Technology | Role |
-|---|---|
-| Groq API | Large Language Model inference |
-| Large Language Models | Language understanding and generation |
-| Agentic AI architecture | Goal-oriented task coordination |
-| Tool-oriented workflows | Access to specialized application capabilities |
-| Context-aware prompting | Claim-specific conversational assistance |
-| Natural Language Processing | Understanding insurance-related text |
+- Claim identifier.
+- Insurance category.
+- Claim amount.
+- Claim description.
+- Availability of motor details.
+- Number of associated documents.
+- Number of eligible same-owner motor claim candidates.
 
-### Deep Learning and Transformer Technologies
+The intake stage helps determine which specialized operations are relevant.
 
-| Technology | Role |
-|---|---|
-| FT-Transformer | Transformer-based structured data analysis |
-| Sentence Transformers | Semantic representation of text |
-| all-MiniLM-L6-v2 | Dense sentence embeddings |
-| Attention mechanisms | Modeling relationships between input features |
-| Vector representations | Semantic comparison and similarity analysis |
-| PyTorch | Deep Learning framework, where used by the model implementation |
+### 4.2 Planning Agent
 
-### Document Intelligence
+The Planning Agent is the coordination component of the multi-agent system.
 
-| Technology | Role |
-|---|---|
-| PyMuPDF | PDF processing |
-| python-docx | Word document processing |
-| Pillow | Image processing |
-| pytesseract | OCR |
-| NumPy | Numerical processing |
-| Pandas | Data preparation |
+It evaluates the investigation context, completed operations, available specialist tools, and previous agent results.
 
-### Database and Infrastructure
+When the Groq service is configured, the planner uses an LLM to choose the next investigation operation from an explicit allowlist.
 
-| Technology | Role |
-|---|---|
-| Supabase | Managed backend platform |
-| PostgreSQL | Relational database |
-| Supabase Auth | Authentication |
-| Supabase Storage | File storage |
-| Row Level Security | Data access policies |
-| Vercel | Frontend deployment |
-| Git | Version control |
-| GitHub | Repository hosting and collaboration |
+Its decision is constrained to two forms:
+
+- Run one available specialist agent.
+- Finish the investigation when appropriate.
+
+The planner cannot arbitrarily execute unknown tools or repeat completed operations.
+
+**Dynamic planning characteristics:**
+
+- Context-aware operation selection.
+- Observation of previous agent results.
+- Bounded replanning.
+- Allowlisted specialist execution.
+- Structured JSON decisions.
+- Deterministic fallback.
+- Investigation termination controls.
+
+The implementation includes a maximum of eight investigation steps.
+
+### 4.3 Risk Agent
+
+The Risk Agent executes the explainable rule-based risk engine.
+
+It examines available claim information and evaluates configured conditions.
+
+Examples include:
+
+- Missing required information.
+- Invalid or unusual claim amounts.
+- Unrecognized or future incident dates.
+- Very short incident descriptions.
+- Potential duplicate patterns based on policy number, incident date, and claim amount.
+
+The engine produces:
+
+- A numerical risk score.
+- A risk level.
+- Individual risk reasons.
+- Investigation flags.
+- Missing information.
+- A review recommendation.
+- A human-review requirement.
+
+The rule engine is deterministic and explainable. Its score is an investigation-priority indicator, not a probability that a claim is fraudulent.
+
+### 4.4 DL Agent
+
+The DL Agent invokes ClaimPilot's FT-Transformer-based structured motor claim analysis component.
+
+It evaluates structured motor details when sufficient information is available.
+
+The model:
+
+- Loads its saved neural checkpoint.
+- Validates model metadata.
+- Checks that the model scope is motor insurance.
+- Prepares numerical and categorical features.
+- Executes inference using PyTorch.
+- Produces a model score.
+- Compares the score with the configured model threshold.
+- Returns an analytical signal and model status.
+
+The model runs on CPU in the current inference implementation.
+
+Its score is explicitly identified as an uncalibrated model score, not a fraud probability.
+
+### 4.5 Similarity Agent
+
+The Similarity Agent performs semantic comparison against eligible claim records.
+
+It uses the `all-MiniLM-L6-v2` Sentence Transformer model to represent claim descriptions as dense vector embeddings.
+
+The agent compares the source claim with relevant candidate claims and ranks the results using cosine similarity.
+
+The current implementation:
+
+- Restricts comparisons to the same insurance category.
+- Uses claims belonging to the authenticated user.
+- Compares textual claim representations.
+- Returns ranked similarity results.
+- Limits the returned result count.
+- Does not modify the rule-based risk score.
+
+### 4.6 Document Agent
+
+The Document Agent works with documents associated with the claim.
+
+The application supports document processing for:
+
+- PDF files.
+- Microsoft Word DOCX files.
+- PNG images.
+- JPEG images.
+
+Its processing pipeline integrates OCR, text extraction, insurance information extraction, and document classification.
+
+The agent helps make unstructured information available for subsequent investigation operations.
+
+### 4.7 Evidence Agent
+
+The Evidence Agent performs evidence correlation between extracted document information and existing claim records.
+
+It examines document classification and relevance before comparing information.
+
+For eligible documents, it can compare:
+
+- Policy numbers.
+- Claim numbers.
+
+It records:
+
+- Extracted values.
+- Existing claim values.
+- Match or mismatch status.
+- Document relevance.
+- Classification information.
+- Verification requirements.
+
+Documents with ambiguous or incompatible classifications are excluded from direct comparison.
+
+Extracted information remains unverified. A mismatch represents a verification requirement, not proof of wrongdoing.
+
+### 4.8 Groq Investigation Agent
+
+The Groq Investigation Agent synthesizes the results produced by the specialist agents.
+
+It receives a structured investigation context containing:
+
+- Claim information.
+- Rule-based risk findings.
+- Similarity results.
+- Structured neural model signals.
+- Document analysis.
+- Evidence correlation.
+- Planner execution traces.
+- Planner observations.
+
+It generates a structured report with five required fields:
+
+1. `summary`
+2. `key_findings`
+3. `missing_information`
+4. `recommended_actions`
+5. `human_review_required`
+
+The response is validated against the expected schema.
+
+The implementation enforces human review as mandatory, even if a generated response attempts to indicate otherwise.
 
 ---
 
-## 6. System Architecture
+## 5. Dynamic Planning, Execution, Observation and Replanning
 
-ClaimPilot follows a modular architecture that separates the presentation layer, application services, intelligence components, and persistent data services.
+One of the most important engineering features of ClaimPilot is its bounded dynamic investigation planner.
 
-```mermaid
-flowchart TB
-    U[Authenticated User]
+The planner does not simply run an unrestricted chain of LLM-generated instructions.
 
-    U --> FE[React 19 Frontend]
+Instead, it operates using a controlled set of available investigation tools.
 
-    FE --> AUTH[Supabase Authentication]
-    FE --> API[FastAPI Backend]
-
-    API --> AGENT[Agentic AI Orchestration]
-
-    AGENT --> CONTEXT[Claim Context and Information Retrieval]
-    AGENT --> TOOLS[Specialized Tool Execution]
-    AGENT --> REASON[Multi-Step Task Coordination]
-    AGENT --> RESPONSE[Contextual Response Generation]
-
-    TOOLS --> DOC[Document Intelligence]
-    TOOLS --> NLP[Semantic NLP]
-    TOOLS --> DL[Deep Learning Analysis]
-    TOOLS --> RISK[Rule-Based Risk Evaluation]
-
-    DOC --> OCR[PDF DOCX and OCR Processing]
-    NLP --> EMB[Sentence Transformers]
-    DL --> FT[FT-Transformer]
-    RESPONSE --> LLM[Groq API and LLM]
-
-    API --> DATA[Supabase Services]
-
-    DATA --> DB[PostgreSQL]
-    DATA --> STORAGE[Supabase Storage]
-    DATA --> SECURITY[Access Policies]
-
-    FE --> DASH[Interactive Dashboard]
-```
-
-### Architectural Layers
-
-**1. Presentation Layer**
-
-React provides the application interface, dashboards, charts, navigation, and conversational user experience.
-
-**2. Authentication Layer**
-
-Supabase Auth manages user authentication and identity-related operations.
-
-**3. Application Layer**
-
-FastAPI provides backend services, API endpoints, validation, and coordination between application components.
-
-**4. Agentic Intelligence Layer**
-
-This is the central orchestration layer. It is designed to interpret objectives, coordinate relevant tasks, access contextual information, and invoke specialized capabilities.
-
-**5. Deep Learning and Analytical Layer**
-
-Specialized components perform structured data analysis, semantic comparison, document processing, and configurable risk evaluation.
-
-**6. Generative AI Layer**
-
-The LLM provides natural-language understanding, contextual reasoning, and response generation.
-
-**7. Data Layer**
-
-Supabase provides PostgreSQL database services, authentication integration, and file storage.
-
----
-
-## 7. Agentic Investigation Workflow
-
-A central design principle of ClaimPilot is the transformation of an investigation objective into a sequence of coordinated operations.
+### Investigation execution cycle
 
 ```mermaid
 flowchart TD
-    A[User Investigation Request]
-    B[Agent Interprets Objective]
-    C[Identify Required Claim Context]
-    D[Retrieve Available Information]
-    E{Which Analysis Is Relevant?}
+    A[Investigation Request] --> B[Intake and Context Preparation]
+    B --> C[Determine Eligible Agents]
+    C --> D[Mandatory Risk Assessment]
+    D --> E[Collect Agent Results]
+    E --> F[Planning Agent]
 
-    F[Document Processing]
-    G[Semantic Comparison]
-    H[Deep Learning Analysis]
-    I[Rule-Based Risk Evaluation]
+    F --> G{Groq Planner Available?}
+    G -->|Yes| H[LLM Selects Allowlisted Agent]
+    G -->|No| I[Deterministic Fallback Planner]
 
-    J[Collect Analytical Findings]
-    K[LLM-Assisted Synthesis]
-    L[Structured Investigation Response]
-    M[Human Investigator Review]
+    H --> J{Valid Decision?}
+    J -->|Yes| K[Execute Selected Agent]
+    J -->|No| I
 
-    A --> B --> C --> D --> E
-    E --> F
-    E --> G
-    E --> H
-    E --> I
+    I --> K
+    K --> L[Observe Result]
+    L --> M{Eligible Work Remaining?}
 
-    F --> J
-    G --> J
-    H --> J
-    I --> J
+    M -->|Yes| F
+    M -->|No| N[Groq Investigation Agent]
 
-    J --> K --> L --> M
+    N --> O[Validate Structured Report]
+    O --> P[Human Investigator Review]
 ```
 
-This illustrates the intended agentic workflow and the relationship between specialized analytical components. The actual execution path depends on the user's request, available information, and configured application capabilities.
+### Dynamic planner mechanics
 
-### Why Agentic AI Matters
+The planner receives a summarized representation of the investigation state rather than unrestricted raw document content.
 
-Insurance investigation is rarely a single-operation problem.
+Its context includes:
 
-A question about a claim may require retrieving claim context, reviewing documents, comparing descriptions, examining risk indicators, and synthesizing the results.
+- Claim context.
+- Completed agents.
+- Available specialist tools.
+- Summarized agent results.
+- Relevant findings.
+- Previous planner observations.
 
-An agentic approach provides an architectural foundation for coordinating these different operations through a unified interface.
+The LLM is instructed to return a structured decision selecting one exact available tool or finishing the investigation.
 
-It also allows specialized components to remain modular rather than forcing every analytical operation into one general-purpose language model.
+### Bounded execution
+
+The planner uses several controls:
+
+| Control | Purpose |
+|---|---|
+| Maximum eight steps | Limits investigation execution |
+| Allowlisted tools | Restricts agent selection |
+| Completed-agent tracking | Prevents repeated execution |
+| Eligibility checks | Skips operations without required inputs |
+| Mandatory risk assessment | Ensures the initial risk operation runs |
+| Planner validation | Rejects invalid agent selections |
+| Deterministic fallback | Maintains a fallback execution path |
+| Finish guard | Prevents premature reporting before eligible specialist checks |
+| Error isolation | Records unavailable agent results without automatically terminating every other operation |
+
+### Deterministic fallback
+
+When the Groq planner is unavailable or returns an invalid decision, ClaimPilot can use deterministic agent selection.
+
+The fallback prioritizes eligible operations in a defined sequence:
+
+1. Risk Agent.
+2. DL Agent, when motor details are available.
+3. Similarity Agent, when a description and eligible candidates exist.
+4. Document Agent, when documents are available.
+5. Evidence Agent, when documents are available.
+6. Groq Investigation Agent, when the LLM provider is configured.
+
+This combines dynamic LLM planning with predictable fallback behavior.
 
 ---
 
-## 8. Deep Learning and NLP Methodology
+## 6. Complete Investigation Intelligence Pipeline
 
-### 8.1 FT-Transformer
+ClaimPilot integrates different analytical capabilities because each type of insurance information requires a different processing approach.
 
-FT-Transformer applies Transformer-based learning to tabular data.
+```mermaid
+flowchart TB
+    A[Motor Insurance Claim] --> B[Claim Context]
+    B --> C[Agentic Investigation Planner]
 
-At a high level, structured input features are transformed into representations that can be processed using attention mechanisms.
+    C --> D[Rule-Based Risk Analysis]
+    C --> E[Structured Deep Learning]
+    C --> F[Semantic Claim Comparison]
+    C --> G[Document Intelligence]
 
-The architecture allows relationships between different features to contribute to the learned representation.
+    G --> H[Text Extraction and OCR]
+    H --> I[Insurance Information Extraction]
+    I --> J[Document Classification]
 
-Conceptually:
+    J --> K[Evidence Correlation]
+    D --> L[Investigation Findings]
+    E --> L
+    F --> L
+    K --> L
 
-```text
-Structured Claim Features
-          |
-          v
-Feature Tokenization
-          |
-          v
-Transformer Encoder
-          |
-          v
-Attention-Based Feature Interaction
-          |
-          v
-Prediction / Analytical Output
+    L --> M[Groq Investigation Agent]
+    M --> N[Structured Investigation Report]
+    N --> O[Human Review]
 ```
 
-The architecture is relevant when structured insurance attributes contain meaningful relationships that are difficult to capture through isolated feature evaluation.
+### Why multiple intelligence components?
 
-### 8.2 Sentence Transformers
+| Component | Information handled | Output |
+|---|---|---|
+| Rule-based engine | Structured claim attributes and configured conditions | Explainable risk indicators |
+| FT-Transformer | Numerical and categorical motor details | Structured model signal |
+| Sentence Transformers | Claim descriptions and text | Semantic similarity rankings |
+| OCR and extraction | Scanned and digital documents | Extracted information |
+| Evidence correlation | Claim fields and extracted document fields | Match, mismatch, or not comparable |
+| Groq LLM | Investigation context and analytical findings | Structured report |
 
-Sentence Transformers convert textual information into dense vector representations.
+The components are complementary. A semantic similarity score is not a neural model's claim score, and neither is interchangeable with a rule-based risk score.
 
-For sentence embeddings \(A\) and \(B\), cosine similarity is:
+---
+
+## 7. Deep Learning Architecture
+
+Deep Learning is an important specialized component within ClaimPilot's larger Agentic AI architecture.
+
+The project incorporates an FT-Transformer implementation for structured motor insurance claim analysis.
+
+### 7.1 FT-Transformer
+
+FT-Transformer is a Transformer-based architecture designed for structured tabular information.
+
+In conventional language Transformers, tokens represent pieces of text. In FT-Transformer, structured features are transformed into feature representations that can be processed through attention-based neural layers.
+
+This makes it suitable for investigating relationships between different structured attributes.
+
+### Conceptual architecture
+
+```mermaid
+flowchart TD
+    A[Structured Motor Claim Features]
+    B[Feature Validation]
+    C[Numerical Feature Preprocessing]
+    D[Categorical Feature Encoding]
+    E[Feature Representations]
+    F[Transformer Encoder]
+    G[Attention-Based Feature Interactions]
+    H[Prediction Head]
+    I[Sigmoid Output]
+    J[Configured Threshold]
+    K[Model Signal]
+
+    A --> B
+    B --> C
+    B --> D
+    C --> E
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+```
+
+### 7.2 Feature processing
+
+The inference pipeline validates and preprocesses structured motor claim information using the saved model metadata.
+
+It separates:
+
+- Numerical features.
+- Categorical features.
+
+The resulting tensors are passed to the FT-Transformer.
+
+### 7.3 Model loading and inference
+
+The implementation uses:
+
+- PyTorch.
+- A saved model checkpoint.
+- A model metadata JSON file.
+- Strict state-dictionary loading.
+- CPU-based inference.
+- Inference mode for prediction.
+
+The implementation also validates the model scope before inference.
+
+The model is specifically restricted to motor insurance claims.
+
+### 7.4 Model output interpretation
+
+The inference response includes fields such as:
+
+- Model name.
+- Model scope.
+- Model score.
+- Decision threshold.
+- Threshold-exceeded indicator.
+- Analytical signal.
+- Unknown categorical features.
+- Model evaluation metadata.
+- Human-review requirement.
+
+The model score is not presented as a calibrated probability of fraud.
+
+### 7.5 Role in the Agentic AI architecture
+
+The Deep Learning model is not intended to replace the investigation planner.
+
+Instead, it is a specialized analytical tool that the DL Agent can invoke when the required structured motor information exists.
+
+This separation allows the agentic architecture to coordinate neural analysis alongside other investigation operations.
+
+---
+
+## 8. Semantic Intelligence and Natural Language Processing
+
+ClaimPilot uses Sentence Transformers for meaning-based comparison of claim descriptions.
+
+### Model
+
+`sentence-transformers/all-MiniLM-L6-v2`
+
+The model converts text into dense vector embeddings.
+
+This enables the application to compare textual meaning rather than depending only on identical words.
+
+### Semantic comparison process
+
+```mermaid
+flowchart TD
+    A[Source Claim Description]
+    B[Candidate Claim Descriptions]
+    C[Text Normalization and Representation]
+    D[Sentence Transformer]
+    E[Embedding Vectors]
+    F[Cosine Similarity]
+    G[Ranked Similar Claims]
+    H[Investigator Review]
+
+    A --> C
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+```
+
+### Cosine similarity
+
+For two embeddings \(A\) and \(B\):
 
 \[
 \operatorname{Similarity}(A,B)=
 \frac{A\cdot B}{\|A\|\|B\|}
 \]
 
-The resulting score provides a measure of semantic similarity between the represented texts.
+The implementation normalizes embeddings and computes their dot product, which corresponds to cosine similarity for normalized vectors.
 
-This can help identify related accident descriptions even when their wording is different.
+### Semantic engine characteristics
 
-### 8.3 Generative AI
+- Lazy model loading.
+- Thread-safe model initialization.
+- CPU inference.
+- Same-category comparisons.
+- Authenticated-user data scoping.
+- Ranked candidate results.
+- Configurable result limits.
 
-The Groq API provides access to language-model inference.
+### Why semantic comparison matters
 
-The language model can be used to interpret questions, explain available information, and generate natural-language responses.
+Two claim descriptions may communicate similar events while using different language.
 
-Its role is complementary to the analytical components:
+For example, different descriptions might refer to a vehicle collision, vehicle damage, or an accident involving another vehicle.
 
-- Deep Learning processes structured features.
-- Sentence Transformers represent textual meaning.
-- Document processing extracts information.
-- Rule-based evaluation identifies configured conditions.
-- The LLM communicates contextual findings.
+Semantic comparison can help identify related descriptions for further investigation.
+
+However, similar descriptions do not establish that two claims are duplicates or fraudulent.
 
 ---
 
-## 9. Data and Intelligence Flow
+## 9. Document Intelligence and Automated Extraction
 
-ClaimPilot is designed to work with both structured and unstructured information.
+Insurance documents often contain the most relevant supporting information for an investigation.
 
-| Information Type | Processing Approach |
+ClaimPilot integrates document-processing components to convert supported documents into structured information.
+
+### Supported formats
+
+| Format | Processing |
 |---|---|
-| Claim attributes | Structured data processing |
-| Policy information | Contextual claim information |
-| Accident descriptions | NLP and semantic embeddings |
-| PDF documents | PyMuPDF |
-| Word documents | python-docx |
-| Scanned documents | OCR |
-| Structured claim features | FT-Transformer |
-| Configured risk conditions | Rule-based evaluation |
-| Natural-language queries | LLM-assisted interpretation |
+| PDF | Text extraction and document processing |
+| DOCX | Word document processing |
+| PNG | Image processing and OCR |
+| JPG/JPEG | Image processing and OCR |
 
-The combination of these approaches allows different information types to contribute to a broader investigation context.
+### Technologies
+
+| Technology | Responsibility |
+|---|---|
+| PyMuPDF | PDF processing |
+| python-docx | DOCX extraction |
+| Pillow | Image processing |
+| pytesseract | OCR |
+| Python | Processing orchestration |
+
+### Document-processing pipeline
+
+```mermaid
+flowchart TD
+    A[Document Upload]
+    B[Extension and Content Validation]
+    C[Document Storage]
+    D[Text Extraction]
+    E[OCR When Required]
+    F[Insurance Information Extraction]
+    G[Document Classification]
+    H[Persisted Extraction Results]
+    I[Evidence Correlation]
+    J[Agentic Investigation Report]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+```
+
+### 9.1 Document validation
+
+The document service checks supported file extensions and validates file signatures for relevant image and PDF formats.
+
+DOCX files are checked as ZIP-based archives.
+
+### 9.2 Text extraction
+
+The application extracts textual information from supported document formats.
+
+For image-based documents, OCR provides a mechanism for extracting machine-readable text.
+
+### 9.3 Insurance information extraction
+
+The extracted content is passed to an insurance-specific information extraction component.
+
+This supports identifying relevant fields, including claim-related and policy-related information.
+
+### 9.4 Document classification
+
+The classification component identifies the document category and its processing status.
+
+This information is subsequently used by the Evidence Agent to determine whether a document is relevant to a particular claim.
+
+### 9.5 Evidence correlation
+
+The Evidence Agent compares eligible extracted values against the claim record.
+
+Current field comparisons include:
+
+- Policy number.
+- Claim number.
+
+The comparison result can be:
+
+- Match.
+- Mismatch.
+- Not comparable.
+
+Extracted values are explicitly treated as unverified until checked by an investigator.
 
 ---
 
-## 10. Backend API and Application Design
+## 10. Evidence-Driven Investigation Reporting
 
-FastAPI provides the backend application framework.
+ClaimPilot does not simply combine every available output into an unstructured LLM prompt.
 
-Its primary responsibilities include:
+The reporting component prepares a compact investigation context containing decision-relevant information.
 
-- Exposing application API endpoints.
-- Validating incoming requests.
-- Coordinating application services.
-- Connecting frontend operations with backend functionality.
-- Integrating intelligence components.
-- Handling structured application data.
+### Inputs to the report generator
 
-Pydantic provides request and response validation, while SQLAlchemy supports relational database interactions.
+1. Claim information.
+2. Rule-based risk findings.
+3. Semantic similarity results.
+4. Structured neural model output.
+5. Document processing status.
+6. Extracted insurance fields.
+7. Evidence comparison results.
+8. Planner execution history.
+9. Planner observations.
 
-Uvicorn serves the FastAPI application through the ASGI interface.
+### Context management
 
-This modular backend design supports the separation of application logic from specialized AI and document-processing components.
+The report preparation logic:
+
+- Limits the amount of text passed from claim descriptions.
+- Limits the number of document records summarized.
+- Limits the number of extracted fields included.
+- Summarizes the planner execution trace.
+- Excludes raw OCR content from the compact investigation context.
+- Reduces unnecessary verbose agent payloads.
+
+This helps keep the final reporting context focused on relevant findings.
+
+### Structured report
+
+The final investigation report follows a defined schema:
+
+| Field | Purpose |
+|---|---|
+| `summary` | Overall investigation summary |
+| `key_findings` | Important observations |
+| `missing_information` | Information that requires clarification |
+| `recommended_actions` | Suggested verification and investigation steps |
+| `human_review_required` | Mandatory human oversight |
+
+The response is validated before it is returned.
 
 ---
 
-## 11. Database and Security Architecture
+## 11. Claim Management and Risk Intelligence
 
-ClaimPilot uses Supabase as its managed data platform.
+ClaimPilot provides claim management operations through its FastAPI application.
 
-### PostgreSQL
+### Claim registration
 
-PostgreSQL provides relational data persistence for structured application information.
+The claim creation workflow:
+
+1. Validates incoming claim information.
+2. Processes available motor details.
+3. Generates a claim identifier.
+4. Runs the configured preliminary risk assessment.
+5. Assigns an initial status.
+6. Stores risk findings.
+7. Persists the claim under the authenticated user.
+
+### Claim retrieval
+
+The application supports:
+
+- Listing claims.
+- Filtering by insurance category.
+- Filtering by claim status.
+- Filtering by risk level.
+- Pagination through limits and offsets.
+- Retrieving individual claim details.
+
+### Claim analysis
+
+Existing claims can be re-evaluated through the rule-based assessment engine.
+
+### Risk assessment methodology
+
+The rule-based engine considers multiple categories of information:
+
+| Category | Example condition |
+|---|---|
+| Completeness | Required fields are missing |
+| Financial validation | Invalid or unusually high amounts |
+| Date validation | Invalid or future incident dates |
+| Description quality | Very short descriptions |
+| Duplicate-pattern analysis | Matching policy number, incident date, and amount |
+
+The score is capped at 100.
+
+The configured risk bands are:
+
+| Score | Risk level |
+|---|---|
+| 0–19 | Low |
+| 20–44 | Medium |
+| 45–69 | High |
+| 70–100 | Critical |
+
+These are rule-based investigation levels, not probabilities of fraud.
+
+---
+
+## 12. ClaimPilot Copilot
+
+ClaimPilot includes a conversational assistant designed specifically for motor insurance claims intelligence.
+
+The Copilot is powered by Groq-hosted LLM inference.
+
+### Conversational capabilities
+
+- Explain available claim records.
+- Interpret claim statuses.
+- Explain risk indicators.
+- Discuss claim information.
+- Summarize available portfolio context.
+- Answer questions about platform functionality.
+- Provide contextual assistance for selected claims.
+
+### Context-aware architecture
+
+The Copilot obtains account-scoped claim information through the authenticated backend.
+
+The implementation:
+
+- Uses the authenticated user's identity.
+- Restricts claim queries to that user.
+- Supports selected-claim context.
+- Uses a bounded number of recent claim records.
+- Includes recent conversation history within defined limits.
+- Sends structured account context to the LLM.
+- Returns contextual natural-language responses.
+
+The Copilot is instructed not to invent missing account information, disclose other users' data, expose credentials, or make authoritative claim decisions.
+
+### Copilot request flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as React Frontend
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    participant LLM as Groq API
+
+    User->>UI: Ask claim-related question
+    UI->>API: Authenticated chat request
+    API->>API: Verify Supabase JWT
+    API->>DB: Retrieve account-scoped claims
+    DB-->>API: Claim context
+    API->>API: Prepare bounded conversation context
+    API->>LLM: System instructions and context
+    LLM-->>API: Generated answer
+    API->>API: Validate response availability
+    API-->>UI: Contextual response
+    UI-->>User: Display answer
+```
+
+---
+
+## 13. System Architecture
+
+ClaimPilot uses a modular architecture with a separation between the frontend, backend services, agent orchestration, analytical components, and data infrastructure.
+
+```mermaid
+flowchart TB
+    U[Authenticated Investigator]
+
+    subgraph PRESENTATION[Presentation Layer]
+        FE[React 19]
+        ROUTER[React Router]
+        DASH[Dashboards and Analytics]
+        CHAT[ClaimPilot Copilot UI]
+    end
+
+    subgraph SECURITY[Authentication]
+        AUTH[Supabase Auth]
+        JWT[JWT Verification]
+    end
+
+    subgraph BACKEND[Application Services]
+        API[FastAPI]
+        CLAIMS[Claim Management API]
+        DOCS[Document API]
+        AI[AI Intelligence API]
+    end
+
+    subgraph AGENTS[Agentic AI Layer]
+        INTAKE[Intake Agent]
+        PLANNER[Planning Agent]
+        RISK[Risk Agent]
+        DL[DL Agent]
+        SIM[Similarity Agent]
+        DOCUMENT[Document Agent]
+        EVIDENCE[Evidence Agent]
+        REPORT[Groq Investigation Agent]
+    end
+
+    subgraph INTELLIGENCE[Intelligence Components]
+        GROQ[Groq LLM]
+        FT[FT-Transformer]
+        SENTENCE[Sentence Transformers]
+        OCR[OCR and Document Extraction]
+        RULES[Explainable Risk Engine]
+    end
+
+    subgraph DATA[Data Layer]
+        DB[(PostgreSQL)]
+        STORAGE[Supabase Storage]
+        POLICIES[Row Level Security]
+    end
+
+    U --> FE
+    FE --> ROUTER
+    ROUTER --> DASH
+    ROUTER --> CHAT
+
+    FE --> AUTH
+    AUTH --> JWT
+    FE --> API
+    JWT --> API
+
+    API --> CLAIMS
+    API --> DOCS
+    API --> AI
+
+    AI --> INTAKE
+    INTAKE --> PLANNER
+    PLANNER --> RISK
+    PLANNER --> DL
+    PLANNER --> SIM
+    PLANNER --> DOCUMENT
+    PLANNER --> EVIDENCE
+
+    RISK --> RULES
+    DL --> FT
+    SIM --> SENTENCE
+    DOCUMENT --> OCR
+
+    PLANNER --> GROQ
+    RISK --> REPORT
+    DL --> REPORT
+    SIM --> REPORT
+    EVIDENCE --> REPORT
+    DOCUMENT --> REPORT
+    REPORT --> GROQ
+
+    API --> DB
+    DOCS --> STORAGE
+    DB --> POLICIES
+```
+
+### Architectural layers
+
+**Presentation layer:** React provides the interactive user interface, navigation, dashboards, visualizations, and Copilot interaction.
+
+**Authentication layer:** Supabase Auth establishes user identity, while the backend verifies authenticated requests.
+
+**Application layer:** FastAPI provides claim management, document services, AI intelligence, and Copilot APIs.
+
+**Agentic orchestration layer:** The planner coordinates the investigation agents, tracks results, and controls execution.
+
+**Intelligence layer:** Specialized components provide structured neural inference, semantic comparison, document extraction, and rule-based assessment.
+
+**Generative AI layer:** Groq provides LLM inference for planning and investigation report generation.
+
+**Data layer:** PostgreSQL and Supabase Storage provide persistent claim and document services.
+
+---
+
+## 14. Technology Stack
+
+ClaimPilot combines modern web development, backend engineering, Agentic AI, Deep Learning, document intelligence, and cloud infrastructure.
+
+### Frontend Technologies
+
+| Technology | Version / Package | Purpose |
+|---|---|---|
+| React | 19.x | Component-driven UI |
+| Vite | 8.x | Development and production build tooling |
+| JavaScript | ES modules | Application logic |
+| React Router DOM | 7.x | Client-side routing |
+| Recharts | 3.x | Charts and data visualization |
+| Lucide React | 1.x | Icons |
+| Supabase JS | 2.x | Supabase integration |
+| CSS | Application styles | UI presentation |
+| Oxlint | Development dependency | Code linting |
+
+### Backend Technologies
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend language |
+| FastAPI | API framework |
+| Uvicorn | ASGI server |
+| Pydantic | Request validation |
+| pydantic-settings | Application configuration |
+| SQLAlchemy | Database ORM |
+| psycopg | PostgreSQL connectivity |
+| python-multipart | Multipart file uploads |
+| python-dotenv | Environment configuration |
+| httpx | HTTP client and testing support |
+| pytest | Automated testing |
+
+### Agentic AI and Generative AI
+
+| Technology | Purpose |
+|---|---|
+| Groq API | LLM inference |
+| Groq Python SDK | LLM integration |
+| Large Language Models | Planning, explanation, and report generation |
+| Structured JSON output | Planner and report response validation |
+| Tool allowlisting | Controlled agent selection |
+| Deterministic fallback | Alternative planner execution |
+| Bounded replanning | Controlled investigation loops |
+| Context summarization | Focused agent observations |
+
+### Deep Learning and NLP
+
+| Technology | Purpose |
+|---|---|
+| PyTorch | Neural network implementation and inference |
+| FT-Transformer | Structured motor claim analysis |
+| Transformers | Transformer ecosystem |
+| Sentence Transformers | Text embeddings |
+| all-MiniLM-L6-v2 | Semantic similarity |
+| Accelerate | Deep Learning ecosystem support |
+| NumPy | Numerical operations |
+
+### Document Intelligence
+
+| Technology | Purpose |
+|---|---|
+| PyMuPDF | PDF extraction |
+| python-docx | DOCX extraction |
+| Pillow | Image processing |
+| pytesseract | OCR |
+| Python | Document orchestration |
+
+### Database and Infrastructure
+
+| Technology | Purpose |
+|---|---|
+| Supabase | Managed backend platform |
+| PostgreSQL | Relational database |
+| Supabase Auth | Authentication |
+| Supabase Storage | File storage |
+| Row Level Security | Data access control |
+| Vercel | Frontend hosting |
+| Git | Version control |
+| GitHub | Source code hosting |
+
+---
+
+## 15. API Architecture
+
+ClaimPilot exposes its application capabilities through modular FastAPI routers.
+
+### API endpoint overview
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Application status |
+| GET | `/api/health` | Backend and service health information |
+| GET | `/api/auth/me` | Authenticated user identity |
+| GET | `/api/dashboard` | Account-scoped dashboard summary |
+| POST | `/api/claims/` | Create a claim |
+| GET | `/api/claims/` | List and filter claims |
+| GET | `/api/claims/{claim_id}` | Retrieve claim details |
+| PUT | `/api/claims/{claim_id}/motor-details` | Update motor details |
+| POST | `/api/claims/{claim_id}/analyze` | Run rule-based claim assessment |
+| GET | `/api/ai/status` | AI component status |
+| POST | `/api/ai/claims/{claim_id}/review` | Generate AI-assisted claim review |
+| POST | `/api/ai/claims/{claim_id}/model-assessment` | Run structured neural assessment |
+| GET | `/api/semantic/claims/{claim_id}/similarity` | Find similar claims |
+| GET | `/api/agentic/status` | Agentic system status |
+| POST | `/api/agentic/claims/{claim_id}/investigate` | Execute agentic investigation |
+| GET | `/api/copilot/status` | Copilot availability |
+| POST | `/api/copilot/chat` | Conversational AI interaction |
+
+The document router also exposes document-management and processing operations.
+
+### Interactive API documentation
+
+FastAPI provides automatic OpenAPI documentation.
+
+When running locally, the interactive API interface is available at:
+
+`http://127.0.0.1:8000/docs`
+
+---
+
+## 16. Data Security and Access Control
+
+Insurance claim records can contain sensitive personal and financial information. ClaimPilot therefore incorporates authentication and data-access controls into its backend architecture.
 
 ### Supabase Authentication
 
-Supabase Auth supports user identity management and authenticated access.
+The backend verifies authenticated user identity using Supabase JWT-based authentication.
 
-### Supabase Storage
+### Account-scoped database queries
 
-Storage provides a service for managing uploaded files and supporting document-related workflows.
+Claim-related queries are scoped to the authenticated user.
+
+This applies to important operations including:
+
+- Claim retrieval.
+- Claim updates.
+- Dashboard summaries.
+- Similarity candidate selection.
+- Agentic investigation.
+- Copilot context retrieval.
+- Document access.
 
 ### Row Level Security
 
-PostgreSQL Row Level Security can enforce access restrictions at the database level.
+Supabase PostgreSQL supports Row Level Security policies to restrict access to database records.
 
-Security considerations include:
+### Document security
 
-- Keeping secret API keys on the server.
-- Using publishable credentials only in appropriate frontend contexts.
-- Applying least-privilege access policies.
-- Validating user authorization on backend operations.
-- Protecting sensitive insurance documents.
-- Avoiding unnecessary exposure of personal information.
-- Restricting database access through appropriate policies.
+The document workflow uses private storage integration and authenticated document operations.
+
+### Credential management
+
+Sensitive service credentials must remain in backend environment variables.
+
+Frontend environment variables should contain only values intended for browser exposure, such as the Supabase project URL and publishable key.
+
+### Security principles
+
+- Authentication before protected operations.
+- Authorization at the data-access layer.
+- Account-scoped queries.
+- Controlled document access.
+- No exposure of private API credentials.
+- Structured request validation.
+- Error handling that avoids exposing secrets.
+- Human verification of extracted document information.
 
 ---
 
-## 12. Development and Installation
+## 17. Project Directory Structure
+
+The repository is organized into frontend and backend components.
+
+```text
+ClaimPilot/
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── lib/
+│   │   │   ├── api.js
+│   │   │   └── supabase.js
+│   │   ├── assets/
+│   │   └── ...
+│   ├── package.json
+│   ├── vite.config.js
+│   └── ...
+│
+├── backend/
+│   ├── app/
+│   │   ├── agents/
+│   │   │   └── claim_investigation.py
+│   │   │
+│   │   ├── api/
+│   │   │   ├── claims.py
+│   │   │   ├── documents.py
+│   │   │   ├── ai.py
+│   │   │   ├── semantic.py
+│   │   │   ├── agentic.py
+│   │   │   ├── copilot.py
+│   │   │   └── reviews.py
+│   │   │
+│   │   ├── intelligence/
+│   │   │   ├── ai/
+│   │   │   ├── classification/
+│   │   │   ├── deep_learning/
+│   │   │   ├── extraction/
+│   │   │   ├── ocr/
+│   │   │   ├── risk/
+│   │   │   └── semantic/
+│   │   │
+│   │   ├── models/
+│   │   │   ├── ft_transformer.py
+│   │   │   └── artifacts/
+│   │   │
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   ├── core/
+│   │   ├── database/
+│   │   ├── models/
+│   │   └── main.py
+│   │
+│   └── requirements.txt
+│
+├── .gitignore
+└── README.md
+```
+
+This is a representative view of the major application components, not an exhaustive listing of every repository file.
+
+---
+
+## 18. Installation and Local Development
 
 ### Prerequisites
+
+Install:
 
 - Git
 - Node.js
 - npm
 - Python
 - pip
-- Supabase project credentials
-- Groq API credentials
+- A Supabase project
+- A Groq API key
 
-### Step 1: Clone the Repository
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/Ayushcodes-hub/ClaimPilot.git
 cd ClaimPilot
 ```
 
-### Step 2: Frontend Installation
+### Step 2: Configure the frontend
 
 ```bash
 cd frontend
 npm install
 ```
 
-Create a `.env.local` file inside the frontend directory:
+Create a `.env.local` file inside `frontend/`:
 
 ```env
 VITE_API_URL=http://127.0.0.1:8000
@@ -612,7 +1266,7 @@ VITE_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
 VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 ```
 
-Start the development server:
+Start the frontend development server:
 
 ```bash
 npm run dev
@@ -624,47 +1278,76 @@ Build the frontend:
 npm run build
 ```
 
-### Step 3: Backend Environment
+Run the lint command:
 
-Return to the repository root:
+```bash
+npm run lint
+```
+
+### Step 3: Configure the backend
+
+From the repository root:
 
 ```bash
 cd ..
 ```
 
-Create a Python virtual environment:
+Create a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it on Windows PowerShell:
+Activate on Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install backend dependencies:
+Install dependencies:
 
 ```bash
 pip install -r backend/requirements.txt
 ```
 
-Run the application from the repository root using:
+Configure the backend environment using the settings defined by the application.
+
+At minimum, the backend requires appropriate configuration for:
+
+- Database connectivity.
+- Supabase URL.
+- Supabase authentication configuration.
+- Groq API key.
+- Application secret and security settings.
+- CORS origins.
+
+### Step 4: Run the backend
+
+From the repository root:
 
 ```bash
 uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The development frontend and backend can then communicate through the configured API URL.
+### Step 5: Access the application
+
+Frontend development server:
+
+`http://localhost:5173`
+
+Backend API:
+
+`http://127.0.0.1:8000`
+
+Interactive API documentation:
+
+`http://127.0.0.1:8000/docs`
 
 ---
 
-## 13. Environment Configuration
+## 19. Environment Configuration
 
-The application uses environment variables for service configuration.
-
-### Frontend
+### Frontend environment variables
 
 | Variable | Description |
 |---|---|
@@ -672,121 +1355,375 @@ The application uses environment variables for service configuration.
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
 
-### Backend
+### Backend configuration
 
-The backend may require configuration for:
+Backend configuration includes service credentials and application settings.
 
-- Groq API credentials.
-- Supabase service configuration.
-- Database connectivity.
-- Document processing.
-- Other application-specific services.
+Important categories include:
 
-**Security note:** Never commit `.env` files, private API keys, database passwords, or service-role credentials to GitHub.
+| Configuration | Purpose |
+|---|---|
+| `GROQ_API_KEY` | Groq LLM access |
+| `GROQ_MODEL` | Configured LLM model |
+| `SUPABASE_URL` | Supabase project |
+| Supabase publishable key | Authentication and client configuration |
+| Database URL | PostgreSQL or local SQLite connection |
+| CORS origins | Allowed frontend origins |
+| Application security settings | Authentication and runtime configuration |
 
----
+The exact environment variable names are defined by the backend configuration module.
 
-## 14. Engineering Principles
-
-ClaimPilot is built around several important engineering principles.
-
-### Modularity
-
-The application separates frontend presentation, backend services, AI components, and data management.
-
-### Specialized Intelligence
-
-Different technologies are assigned different responsibilities instead of relying on one model for every task.
-
-### Agent-Oriented Design
-
-The Agentic AI architecture provides a framework for coordinating multi-step investigation operations.
-
-### Explainability
-
-Investigation outputs should communicate the relevant information and supporting indicators rather than presenting unsupported conclusions.
-
-### Human Oversight
-
-AI-generated insights assist investigators while preserving human authority over insurance decisions.
-
-### Secure Data Handling
-
-Authentication, authorization, storage, and database policies are important parts of the platform's design.
+**Security:** Never commit `.env` files, private API keys, database credentials, or Supabase service-role keys to the repository.
 
 ---
 
-## 15. Limitations and Responsible AI
+## 20. Deployment and Infrastructure
 
-Insurance is a high-impact domain. ClaimPilot therefore distinguishes analytical assistance from authoritative decisions.
+ClaimPilot uses modern cloud infrastructure for application delivery.
 
-- Semantic similarity is not proof of fraud.
-- Rule-based risk indicators are not calibrated fraud probabilities.
-- Deep Learning outputs depend on training data and model validation.
-- LLM-generated explanations can contain errors and require verification.
-- OCR and document extraction may produce incomplete or inaccurate text.
-- Agentic workflows must operate within appropriate permissions and data-access restrictions.
-- Final claim decisions must remain with authorized human professionals.
+### Frontend hosting
 
-Responsible AI, privacy, transparency, and investigator oversight are essential to trustworthy insurance intelligence.
+The React application is deployed through Vercel.
+
+### Source control
+
+GitHub hosts the project repository and source code.
+
+### Backend services
+
+FastAPI provides the application API and coordinates database operations, AI services, and investigation components.
+
+### Database infrastructure
+
+Supabase provides PostgreSQL, authentication, and storage services.
+
+### LLM inference
+
+Groq provides the language-model inference interface used by the planner, investigation reporting, and Copilot.
+
+### Deployment architecture
+
+```mermaid
+flowchart TB
+    USER[User Browser]
+
+    subgraph CLOUD[Application Infrastructure]
+        VERCEL[Vercel]
+        FRONTEND[React and Vite]
+    end
+
+    subgraph SERVICES[Backend Services]
+        FASTAPI[FastAPI]
+        AGENTS[Agentic AI System]
+        DL[Deep Learning Inference]
+        DOCS[Document Intelligence]
+    end
+
+    subgraph EXTERNAL[Managed Services]
+        SUPABASE[Supabase]
+        POSTGRES[(PostgreSQL)]
+        STORAGE[Supabase Storage]
+        GROQ[Groq API]
+    end
+
+    USER --> VERCEL
+    VERCEL --> FRONTEND
+    FRONTEND --> FASTAPI
+    FASTAPI --> AGENTS
+    AGENTS --> DL
+    AGENTS --> DOCS
+    AGENTS --> GROQ
+    FASTAPI --> SUPABASE
+    SUPABASE --> POSTGRES
+    SUPABASE --> STORAGE
+```
 
 ---
 
-## 16. Future Scope
+## 21. Testing and Reliability
 
-Potential directions for further development include:
+ClaimPilot includes testing dependencies and implements several reliability-oriented controls.
 
-- Specialized insurance investigation agents.
-- More advanced multi-agent coordination.
-- Retrieval-Augmented Generation (RAG) for grounded claim assistance.
-- Knowledge graphs for relationships among claims, policies, vehicles, and documents.
-- Multimodal document intelligence.
-- Improved accident-image understanding.
-- Advanced document inconsistency analysis.
-- Explainable Deep Learning.
-- Model evaluation and calibration.
+### Backend testing
+
+The backend requirements include:
+
+- pytest.
+- httpx.
+
+These support automated tests and HTTP-level application testing.
+
+### Runtime validation
+
+The application includes:
+
+- Pydantic request validation.
+- Structured response validation for investigation reports.
+- Model metadata validation.
+- Strict neural checkpoint loading.
+- File type and content validation.
+- Authenticated database access.
+- Error isolation within specialist agent execution.
+
+### Agentic system reliability
+
+The planner includes:
+
+- Bounded execution.
+- Allowlisted tool selection.
+- Invalid decision rejection.
+- Deterministic fallback.
+- Agent execution traces.
+- Skipped-agent reasons.
+- Error status reporting.
+- Human-review enforcement.
+
+These mechanisms help prevent uncontrolled agent execution and make investigation results easier to inspect.
+
+---
+
+## 22. Responsible AI and Investigation Limitations
+
+ClaimPilot operates in a sensitive insurance domain. Correct interpretation of AI outputs is essential.
+
+### Risk scores
+
+The rule-based risk score is an investigation-priority indicator, not a probability of fraud.
+
+### Neural model scores
+
+The FT-Transformer produces an uncalibrated model score. It should not be interpreted as a calibrated probability or a definitive conclusion.
+
+### Semantic similarity
+
+Similar descriptions may refer to similar circumstances without representing the same event or an improper claim.
+
+### Document extraction
+
+OCR and extracted fields can contain errors. Extracted information must be verified against original documents.
+
+### LLM-generated findings
+
+Language models can produce incorrect or incomplete explanations. Important findings must be checked against underlying records and evidence.
+
+### Agentic execution
+
+Agent operations are bounded and selected from an allowlist. Tool outputs are analytical inputs, not authoritative decisions.
+
+### Human authority
+
+Claim approval, rejection, fraud determinations, and other consequential insurance decisions remain the responsibility of authorized professionals.
+
+---
+
+## 23. Future Scope
+
+ClaimPilot provides a foundation for further development of intelligent, agent-oriented insurance investigation.
+
+Potential future directions include:
+
+### Advanced Agentic AI
+
+- More specialized insurance investigation agents.
+- Advanced multi-agent collaboration.
+- Improved planning and tool selection.
+- Persistent investigation state.
+- Agent execution observability.
+- Human approval checkpoints.
 - Investigation audit trails.
-- Advanced claim portfolio analytics.
-- Human feedback-driven investigation workflows.
 
-These are development directions, not claims that every capability is already implemented.
+### Advanced Deep Learning
+
+- Further model evaluation and calibration.
+- Improved structured feature engineering.
+- Explainable neural model outputs.
+- Additional domain-specific neural architectures.
+- More robust evaluation across different motor claim scenarios.
+
+### Document and Multimodal Intelligence
+
+- Improved document understanding.
+- More advanced OCR pipelines.
+- Image-based accident evidence analysis.
+- Cross-document information reconciliation.
+- Multimodal claim investigation.
+
+### Retrieval and Knowledge Systems
+
+- Retrieval-Augmented Generation for grounded responses.
+- Domain-specific insurance knowledge retrieval.
+- Knowledge graphs for relationships between claims, policies, vehicles, and documents.
+- More advanced evidence traceability.
+
+### Operational Intelligence
+
+- Advanced investigation dashboards.
+- Agent execution monitoring.
+- Detailed case audit histories.
+- Investigation performance analytics.
+- Improved workflow collaboration.
+
+These are potential development directions, not claims that all such capabilities are already implemented.
 
 ---
 
-## 17. Project Impact
+## 24. What Makes ClaimPilot Different?
 
-ClaimPilot explores how Agentic AI and Deep Learning can be applied to a practical insurance investigation problem.
+ClaimPilot is designed around the idea that insurance investigation requires coordination between several different kinds of intelligence.
 
-By bringing together conversational intelligence, document processing, semantic understanding, structured data analysis, and rule-based evaluation, the platform demonstrates how multiple AI techniques can work together within a domain-specific software system.
+| Dimension | ClaimPilot approach |
+|---|---|
+| Primary architecture | Multi-agent Agentic AI |
+| Planning | Dynamic Groq-powered planner |
+| Fallback | Deterministic planning |
+| Investigation | Specialized agents |
+| Structured analysis | FT-Transformer |
+| Text understanding | Sentence Transformers |
+| Document processing | OCR and extraction |
+| Evidence verification | Claim-to-document field correlation |
+| Risk assessment | Explainable rules |
+| Reporting | Structured LLM-generated investigation report |
+| Conversation | Context-aware AI Copilot |
+| Security | Supabase authentication and account-scoped access |
+| Human oversight | Mandatory investigator review |
 
-Its broader goal is to reduce fragmented investigation workflows and make relevant claim information easier to understand, review, and act upon.
+The most important architectural distinction is the integration of specialized operations through a bounded agentic investigation process.
 
-The project represents an application of modern AI engineering to the intersection of:
+Rather than relying on one model to perform every task, ClaimPilot separates planning, structured analysis, semantic comparison, document processing, evidence correlation, and final reporting into distinct responsibilities.
 
-- Insurance technology (InsurTech).
-- Agentic AI.
-- Deep Learning.
-- Generative AI.
+---
+
+## 25. Project Impact
+
+ClaimPilot explores the application of Agentic AI to a real-world insurance investigation problem.
+
+The project demonstrates how a coordinated system of specialized AI agents can interact with different analytical capabilities to support a complex domain-specific workflow.
+
+It brings together:
+
+- Agentic AI system design.
+- Dynamic LLM-based planning.
+- Tool-oriented execution.
+- Deep Learning inference.
+- Transformer-based structured analysis.
 - Natural Language Processing.
-- Document Intelligence.
-- Intelligent Workflow Automation.
+- Semantic similarity.
+- Automated document processing.
+- Evidence correlation.
+- Secure backend engineering.
+- Relational database architecture.
+- Human-supervised AI workflows.
+
+The broader goal is to move insurance investigation from fragmented manual information review toward structured, evidence-driven, AI-assisted investigation.
 
 ---
 
-## 18. Author and Project
+## 26. Frequently Asked Questions
 
-**ClaimPilot — Agentic AI & Deep Learning-Powered Motor Insurance Claims Intelligence**
+### What is ClaimPilot?
 
-GitHub: https://github.com/Ayushcodes-hub/ClaimPilot
+ClaimPilot is an Agentic AI-powered motor insurance claims investigation and intelligence platform.
 
-Live Application: https://claimpilot-xi.vercel.app/
+### Why is it called an Agentic AI platform?
+
+Because its investigation architecture uses specialized agents, dynamic planning, allowlisted tool execution, observations, bounded replanning, and structured report generation.
+
+### How many agents are included?
+
+The investigation system defines eight named roles: Intake, Planning, Risk, DL, Similarity, Document, Evidence, and Groq Investigation.
+
+### Does ClaimPilot use Deep Learning?
+
+Yes. It incorporates an FT-Transformer architecture implemented using PyTorch for structured motor claim inference. It also uses a pretrained Sentence Transformer for semantic text comparison.
+
+### Why use multiple agents?
+
+Different investigation tasks require different capabilities. Specialized agents allow the system to coordinate risk evaluation, neural inference, semantic comparison, document analysis, evidence correlation, and report generation.
+
+### Does ClaimPilot automatically determine fraud?
+
+No. It provides investigation indicators and AI-assisted findings. Final determinations require authorized human review.
+
+### What is the role of Groq?
+
+Groq provides LLM inference for dynamic investigation planning, structured investigation report generation, and conversational Copilot responses.
+
+### What is the role of Supabase?
+
+Supabase provides authentication, PostgreSQL database services, and document storage integration.
+
+### What is the primary insurance domain?
+
+The agentic investigation pilot and structured neural model are scoped to motor insurance claims.
+
+---
+
+## 27. Acknowledgements and Technologies
+
+ClaimPilot is built using open-source software, developer tools, and managed services.
+
+Key technologies include:
+
+- React
+- Vite
+- Python
+- FastAPI
+- PyTorch
+- Transformers
+- Sentence Transformers
+- Groq
+- PostgreSQL
+- Supabase
+- Recharts
+- PyMuPDF
+- Pillow
+- pytesseract
+- Git
+- GitHub
+- Vercel
+
+Their respective documentation:
+
+- [React](https://react.dev/)
+- [Vite](https://vite.dev/)
+- [FastAPI](https://fastapi.tiangolo.com/)
+- [PyTorch](https://pytorch.org/docs/stable/index.html)
+- [Hugging Face Transformers](https://huggingface.co/docs/transformers/)
+- [Sentence Transformers](https://www.sbert.net/)
+- [Groq Documentation](https://console.groq.com/docs/)
+- [Supabase](https://supabase.com/docs)
+- [PostgreSQL](https://www.postgresql.org/docs/)
+- [Recharts](https://recharts.org/)
+- [Vercel](https://vercel.com/docs)
+
+---
+
+## 28. Project Links
+
+<p align="center">
+
+[![VISIT LIVE WEBSITE](https://img.shields.io/badge/🌐_VISIT_LIVE_WEBSITE-ClaimPilot-2563EB?style=for-the-badge)](https://claimpilot-xi.vercel.app/)
+
+[![EXPLORE SOURCE CODE](https://img.shields.io/badge/💻_EXPLORE_SOURCE_CODE-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/Ayushcodes-hub/ClaimPilot)
+
+</p>
+
+**Project:** ClaimPilot
+
+**Repository:** https://github.com/Ayushcodes-hub/ClaimPilot
+
+**Live Website:** https://claimpilot-xi.vercel.app/
 
 ---
 
 <p align="center">
-  <strong>ClaimPilot</strong>
-  <br/>
-  Intelligent Investigation. Human-Guided Decisions.
-  <br/>
-  Built with Agentic AI, Deep Learning, and Generative AI.
+
+# ClaimPilot
+
+### Agentic AI for Intelligent Insurance Investigation
+
+**Plan. Investigate. Correlate. Explain.**
+
+*Transforming motor insurance investigation through coordinated AI agents, evidence-driven analysis, and human-guided decisions.*
+
 </p>
