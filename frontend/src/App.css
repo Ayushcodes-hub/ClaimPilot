@@ -1,4 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap");
 
 :root{font-family:"DM Sans",sans-serif;color:#293b30;background:#f6f7f2;font-synthesis:none;text-rendering:optimizeLegibility;--ink:#293b30;--muted:#879187;--green:#365b43;--deep:#243c2e;--gold:#b79b60;--paper:#fffefa;--line:#e7eae2;--rose:#b76859;--blue:#718da0}
 *{box-sizing:border-box}
