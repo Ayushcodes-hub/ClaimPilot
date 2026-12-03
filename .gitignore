@@ -13,3 +13,15 @@ backend/uploads/*
 models/checkpoints/*
 data/processed/*
 .pytest_cache/
+
+# Local recovery backups
+*.backup*
+*backup*/
+*rollback*/
+copilot-backup-*/
+
+# Local recovery backups
+*.backup*
+*backup*/
+*rollback*/
+copilot-backup-*/
