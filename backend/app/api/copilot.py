@@ -204,7 +204,7 @@ Use your full reasoning capability for complex insurance and claims-analysis tas
         completion = client.chat.completions.create(
             model=settings.GROQ_MODEL,
             messages=messages,
-            max_tokens=3000,
+            max_tokens=1800,
         )
 
         answer = (
