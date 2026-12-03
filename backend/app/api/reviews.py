@@ -1,7 +1,7 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -73,15 +73,14 @@ def serialize_review(review: HumanReview):
     }
 
 
-def get_owned_claim(claim_id: int, current_user, db: Session):
-    claim = (
-        db.query(Claim)
-        .filter(
-            Claim.id == claim_id,
-            Claim.owner_id == current_user.id,
-        )
-        .first()
+def get_owned_claim(claim_id: int, current_user, db: Session, lock: bool = False):
+    query = db.query(Claim).filter(
+        Claim.id == claim_id,
+        Claim.owner_id == current_user.id,
     )
+    if lock:
+        query = query.with_for_update()
+    claim = query.first()
     if claim is None:
         raise HTTPException(status_code=404, detail="Claim not found.")
     return claim
@@ -89,6 +88,8 @@ def get_owned_claim(claim_id: int, current_user, db: Session):
 
 @router.get("/queue")
 def review_queue(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
     current_user=Depends(get_current_user),
     db: Session = Depends(get_user_db),
 ):
@@ -126,7 +127,17 @@ def review_queue(
             "outcome": review.outcome if review else None,
         })
 
-    return {"success": True, "count": len(result), "items": result}
+    total = len(result)
+    items = result[offset:offset + limit]
+    return {
+        "success": True,
+        "count": total,
+        "total": total,
+        "items": items,
+        "limit": limit,
+        "offset": offset,
+        "has_more": offset + len(items) < total,
+    }
 
 
 @router.get("/claims/{claim_id}")
@@ -167,7 +178,7 @@ def save_human_review(
     current_user=Depends(get_current_user),
     db: Session = Depends(get_user_db),
 ):
-    claim = get_owned_claim(claim_id, current_user, db)
+    claim = get_owned_claim(claim_id, current_user, db, lock=True)
 
     unknown = set(payload.checklist) - CHECKLIST_KEYS
     if unknown:
@@ -199,6 +210,37 @@ def save_human_review(
         .first()
     )
 
+    required_checklist = {
+        "identity_verified",
+        "policy_verified",
+        "incident_date_verified",
+        "documents_checked",
+        "discrepancies_assessed",
+    }
+    if claim.insurance_type == "motor":
+        required_checklist.add("vehicle_details_verified")
+
+    merged_checklist = {
+        **(review.checklist or {} if review else {}),
+        **payload.checklist,
+    }
+
+    if payload.action in {
+        "recommend_approval",
+        "recommend_rejection",
+        "complete_review",
+    }:
+        missing = sorted(
+            key for key in required_checklist
+            if merged_checklist.get(key) is not True
+        )
+        if missing:
+            raise HTTPException(
+                status_code=422,
+                detail="Required checklist items are incomplete: "
+                + ", ".join(missing),
+            )
+
     now = datetime.now(timezone.utc)
     email = current_user.claims.get("email")
     reviewer_name = (
@@ -215,7 +257,11 @@ def save_human_review(
             reviewer_user_id=current_user.id,
             reviewer_name=reviewer_name,
             reviewer_email=email,
-            reviewer_role="motor_claims_examiner",
+            reviewer_role=(
+                "health_claims_examiner"
+                if claim.insurance_type == "health"
+                else "motor_claims_examiner"
+            ),
             review_status="pending",
             checklist={},
             evidence_references=[],
@@ -274,12 +320,8 @@ def save_human_review(
     }
     review.history = [*(review.history or []), event]
 
-    # The claim's status reflects workflow progress, not an AI verdict.
-    if action == "complete_review":
-        claim.status = "closed"
-    elif action in {"escalate", "recommend_rejection", "recommend_approval"}:
-        claim.status = "pending_review"
-    else:
+    # Completing a review must not decide or close the underlying claim.
+    if action != "complete_review":
         claim.status = "pending_review"
 
     try:

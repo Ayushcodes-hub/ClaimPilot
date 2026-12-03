@@ -1,8 +1,11 @@
+from decimal import Decimal
+
 from sqlalchemy import (
     Column,
     Integer,
     String,
     Float,
+    Numeric,
     Text,
     DateTime,
     JSON,
@@ -35,7 +38,7 @@ class Claim(Base):
     insurance_type = Column(String(30), nullable=False)
     policy_number = Column(String(100))
     incident_date = Column(String(30))
-    claimed_amount = Column(Float, default=0)
+    claimed_amount = Column(Numeric(14, 2), nullable=False, default=Decimal('0.00'))
     description = Column(Text)
 
     motor_details = Column(JSON, nullable=True)

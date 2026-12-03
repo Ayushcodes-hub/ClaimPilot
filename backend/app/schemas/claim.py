@@ -1,4 +1,5 @@
-﻿from typing import Optional, Literal
+from typing import Optional, Literal
+from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
@@ -18,7 +19,7 @@ class ClaimCreate(BaseModel):
 
     incident_date: Optional[str] = None
 
-    claimed_amount: float = Field(ge=0)
+    claimed_amount: Decimal = Field(ge=Decimal('0.00'), max_digits=14, decimal_places=2)
 
     description: Optional[str] = None
 
@@ -36,7 +37,7 @@ class ClaimResponse(BaseModel):
 
     incident_date: Optional[str] = None
 
-    claimed_amount: float
+    claimed_amount: Decimal
 
     status: str
 

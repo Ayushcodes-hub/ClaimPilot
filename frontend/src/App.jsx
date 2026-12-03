@@ -46,19 +46,19 @@ const NAV = [
 const NAV_LABELS = Object.fromEntries(NAV.flatMap(g => g.items.map(i => [i.id, i.label])));
 const COLORS = ["#345c48", "#b79b60", "#8b9d8c", "#c47d68", "#718ba0"];
 const money = value => new Intl.NumberFormat("en-IN", {
-  style: "currency", currency: "INR", maximumFractionDigits: 0
+  style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2
 }).format(Number(value || 0));
 const compactMoney = value => {
   const n = Number(value || 0);
-  if (n >= 10000000) return `₹${(n / 10000000).toFixed(1)}Cr`;
-  if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
-  if (n >= 1000) return `₹${(n / 1000).toFixed(0)}K`;
+  if (n >= 10000000) return `â‚¹${(n / 10000000).toFixed(1)}Cr`;
+  if (n >= 100000) return `â‚¹${(n / 100000).toFixed(1)}L`;
+  if (n >= 1000) return `â‚¹${(n / 1000).toFixed(0)}K`;
   return money(n);
 };
 const pretty = value => String(value || "unassessed")
   .replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase());
 const dateLabel = value => {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString("en-IN", {
     day: "2-digit", month: "short", year: "numeric"
@@ -84,10 +84,10 @@ const normalizeClaim = c => ({
   type: c.insurance_type || c.type || "unknown",
   amount: Number(c.claimed_amount || c.amount || 0),
   risk: String(c.risk_level || c.risk || "unassessed").toLowerCase(),
-  riskScore: Number(c.risk_score ?? c.riskScore ?? 0),
+  riskScore: Number(c.risk_score \u00A9 c.riskScore \u00A9 0),
   status: c.status || "submitted",
   date: c.created_at || c.incident_date || c.date,
-  policyNumber: c.policy_number || "—"
+  policyNumber: c.policy_number || "â€”"
 });
 
 function Status({ children, tone }) {
@@ -135,7 +135,7 @@ function ClaimTable({ claims, onOpen, compact = false }) {
       <th>CLAIM REFERENCE</th><th>CLAIMANT</th><th>TYPE</th>
       <th>CLAIM AMOUNT</th><th>RISK</th><th>STATUS</th><th></th>
     </tr></thead>
-    <tbody>{claims.slice(0, compact ? 6 : 100).map(c => <tr key={c.id}>
+    <tbody>{(compact ? claims.slice(0, 6) : claims).map(c => <tr key={c.id}>
       <td><button className="claim-ref" onClick={() => onOpen(c)}>{c.claimNumber}</button>
         <small>{dateLabel(c.date)}</small></td>
       <td className="claimant-cell">{c.name}</td>
@@ -167,7 +167,7 @@ function AuthScreen({ onDiscover }) {
         const { data, error: authError } = await supabase.auth.signUp({ email, password });
         if (authError) throw authError;
         if (!data.session) setMessage("Check your email to confirm your account, then return here to sign in.");
-        else setMessage("Account created. Opening your workspace…");
+        else setMessage("Account created. Opening your workspaceâ€¦");
       }
     } catch (err) { setError(err.message || "Authentication failed."); }
     finally { setBusy(false); }
@@ -183,13 +183,13 @@ function AuthScreen({ onDiscover }) {
         <h1>Better insight.<br/><em>Fairer outcomes.</em></h1>
         <p>Bringing evidence, explainable intelligence and human judgement together to make every claim review more informed.</p>
         <div className="hero-rule"><span/><span/><span/></div>
-        <small>EXPLAINABLE INTELLIGENCE · HUMAN-LED DECISIONS</small>
+        <small>EXPLAINABLE INTELLIGENCE Â· HUMAN-LED DECISIONS</small>
       </div>
-      <div className="auth-hero-bottom"><span>01 — TRUST THROUGH TRANSPARENCY</span><span>CLAIMPILOT / INDIA</span></div>
+      <div className="auth-hero-bottom"><span>01 â€” TRUST THROUGH TRANSPARENCY</span><span>CLAIMPILOT / INDIA</span></div>
     </section>
     <section className="auth-form-side">
       <div className="auth-form-box" id="auth-form">
-        <button type="button" onClick={onDiscover} style={{border:0,background:"transparent",padding:0,marginBottom:24,color:"#456b50",cursor:"pointer",fontWeight:600}}>â† Back to Discover</button>
+        <button type="button" onClick={onDiscover} style={{border:0,background:"transparent",padding:0,marginBottom:24,color:"#456b50",cursor:"pointer",fontWeight:600}}>Ã¢â€ Â Back to Discover</button>
         <span className="eyebrow">YOUR WORKSPACE AWAITS</span>
         <h2>{mode === "login" ? "Welcome back." : "Create your account."}</h2>
         <p className="auth-description">{mode === "login" ? "Sign in to continue your investigations." : "Set up your ClaimPilot workspace access."}</p>
@@ -198,17 +198,56 @@ function AuthScreen({ onDiscover }) {
           <label>Password<input type="password" required minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)}/></label>
           {error && <div className="form-message error"><AlertCircle size={15}/>{error}</div>}
           {message && <div className="form-message success"><CheckCircle2 size={15}/>{message}</div>}
-          <button className="btn btn-primary auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in to ClaimPilot" : "Create account"}<ArrowRight size={16}/></button>
+          <button className="btn btn-primary auth-submit" disabled={busy}>{busy ? "Please waitâ€¦" : mode === "login" ? "Sign in to ClaimPilot" : "Create account"}<ArrowRight size={16}/></button>
         </form>
         <div className="auth-switch">{mode === "login" ? "New to ClaimPilot?" : "Already have an account?"}
           <button onClick={() => {setMode(mode === "login" ? "signup" : "login");setError("");setMessage("");}}>
             {mode === "login" ? "Create an account" : "Sign in"}
           </button></div>
-        <div className="auth-assurance"><ShieldCheck size={16}/><span>Secure access · Your workspace data remains protected</span></div>
+        <div className="auth-assurance"><ShieldCheck size={16}/><span>Secure access Â· Your workspace data remains protected</span></div>
       </div>
-      <footer className="auth-footer">© 2026 ClaimPilot <span>EXPLAINABLE INTELLIGENCE</span></footer>
+      <footer className="auth-footer">Â© 2026 ClaimPilot <span>EXPLAINABLE INTELLIGENCE</span></footer>
     </section>
   </main>;
+}
+
+async function fetchAllPages(path, collectionKey) {
+  const pageSize = 200;
+  let offset = 0;
+  let total = null;
+  const records = [];
+
+  while (total === null || offset < total) {
+    const separator = path.includes("?") ? "&" : "?";
+    const response = await apiFetch(
+      `${path}${separator}limit=${pageSize}&offset=${offset}`
+    );
+
+    const page = Array.isArray(response)
+      ? response
+      : (response?.[collectionKey] || response?.items || []);
+
+    if (!Array.isArray(page)) {
+      throw new Error(`Unexpected paginated response from ${path}`);
+    }
+
+    records.push(...page);
+
+    if (Array.isArray(response)) {
+      if (page.length < pageSize) break;
+      offset += page.length;
+      continue;
+    }
+
+    total = Number.isFinite(Number(response?.total))
+      ? Number(response.total)
+      : records.length;
+
+    if (!page.length || records.length >= total) break;
+    offset += page.length;
+  }
+
+  return records;
 }
 
 function App() {
@@ -220,6 +259,7 @@ function App() {
   const [collapsed, setCollapsed] = useState(false);
   const [claims, setClaims] = useState([]);
   const [documents, setDocuments] = useState([]);
+  const [reviewQueue, setReviewQueue] = useState([]);
   const [, setMetrics] = useState({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -282,16 +322,19 @@ function App() {
     if (!session) { setClaims([]); setDocuments([]); setLoading(false); return; }
     if (quiet) setRefreshing(true); else setLoading(true);
     try {
-      const [claimResult, dashboardResult] = await Promise.allSettled([
-        apiFetch("/api/claims/"),
-        apiFetch("/api/dashboard")
+      const [allClaims, allDocuments, queueResult, dashboardResult] = await Promise.all([
+        fetchAllPages("/api/claims/", "claims"),
+        fetchAllPages("/api/documents/", "documents"),
+        fetchAllPages("/api/reviews/queue", "items"),
+        apiFetch("/api/dashboard").catch(() => null)
       ]);
-      if (claimResult.status === "rejected") throw claimResult.reason;
-      const raw = Array.isArray(claimResult.value) ? claimResult.value : claimResult.value?.claims || [];
-      const normalized = raw.map(normalizeClaim);
-      setClaims(normalized);
-      if (dashboardResult.status === "fulfilled" && dashboardResult.value) {
-        setMetrics(dashboardResult.value);
+
+      setClaims(allClaims.map(normalizeClaim));
+      setDocuments(allDocuments);
+      setReviewQueue(Array.isArray(queueResult) ? queueResult : []);
+
+      if (dashboardResult) {
+        setMetrics(dashboardResult);
       } else {
         setMetrics({});
       }
@@ -354,10 +397,6 @@ function App() {
       const detail = await apiFetch(`/api/claims/${claim.id}`);
       const full = { ...claim, ...detail, ...normalizeClaim({ ...claim, ...detail }) };
       setSelected(full);
-      try {
-        const docs = await apiFetch(`/api/documents/claim/${claim.id}`);
-        setDocuments(old => [...old.filter(d => String(d.claim_id) !== String(claim.id)), ...(Array.isArray(docs) ? docs : docs.documents || [])]);
-      } catch { /* document listing may be unavailable */ }
     } catch (err) {
       setSelected(claim);
       notify(err.message || "Could not open claim details.", "error");
@@ -388,7 +427,7 @@ function App() {
     setBusyAction("analyze");
     try {
       const result = await apiFetch(`/api/claims/${selected.id}/analyze`, { method: "POST" });
-      setSelected(old => ({ ...old, analysis: result, risk_score: result.risk_score ?? old.risk_score, risk_level: result.risk_level ?? old.risk_level }));
+      setSelected(old => ({ ...old, analysis: result, risk_score: result.risk_score \u00A9 old.risk_score, risk_level: result.risk_level \u00A9 old.risk_level }));
       record("Rule assessment completed", selected.claimNumber);
       notify("Deterministic assessment completed.");
       await loadData(true);
@@ -589,7 +628,7 @@ function App() {
           </div>
           <section className="panel table-panel reveal">
             <div className="panel-head"><div><span className="eyebrow">LATEST RECORDS</span><h2>Recently added claims</h2></div><button className="link-button" onClick={() => go("claims")}>View all claims <ArrowRight size={14}/></button></div>
-            {loading ? <div className="inline-loading"><RefreshCw className="spin" size={18}/>Loading claims…</div> : <ClaimTable claims={claims} onOpen={openClaim} compact/>}
+            {loading ? <div className="inline-loading"><RefreshCw className="spin" size={18}/>Loading claimsâ€¦</div> : <ClaimTable claims={claims} onOpen={openClaim} compact/>}
           </section>
           <div className="footnote-line"><ShieldCheck size={15}/>Risk classifications are decision-support signals, not findings of fraud or automatic claim decisions.</div>
         </>}
@@ -598,7 +637,7 @@ function App() {
           <SectionHeading eyebrow="CLAIM REGISTER" title="Every claim, in context." description="Search, filter and open claims to review the available evidence and assessment details."
             action={<Button kind="primary" icon={Plus} onClick={() => setModal("new-claim")}>Create claim</Button>}/>
           <section className="panel table-panel reveal">
-            <div className="toolbar"><div className="search-field"><Search size={16}/><input placeholder="Search claim, claimant or policy…" value={search} onChange={e => setSearch(e.target.value)}/></div>
+            <div className="toolbar"><div className="search-field"><Search size={16}/><input placeholder="Search claim, claimant or policyâ€¦" value={search} onChange={e => setSearch(e.target.value)}/></div>
               <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="all">All statuses</option>{[...new Set(claims.map(c=>c.status))].map(s=><option key={s} value={s}>{pretty(s)}</option>)}</select>
               <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}><option value="all">All types</option><option value="motor">Motor</option><option value="health">Health</option></select>
               <span className="result-count">{filteredClaims.length} records</span></div>
@@ -611,9 +650,9 @@ function App() {
           <div className="document-grid">
             <section className="panel upload-card reveal"><div className="panel-head"><div><span className="eyebrow">ADD EVIDENCE</span><h2>Upload a document</h2><p>Choose the claim this document belongs to.</p></div><span className="panel-mark"><Upload size={18}/></span></div>
               <form onSubmit={uploadDocument} className="upload-form">
-                <label>Associated claim<select required value={uploadClaimId} onChange={e=>setUploadClaimId(e.target.value)}><option value="">Select a claim</option>{claims.map(c=><option key={c.id} value={c.id}>{c.claimNumber} — {c.name}</option>)}</select></label>
+                <label>Associated claim<select required value={uploadClaimId} onChange={e=>setUploadClaimId(e.target.value)}><option value="">Select a claim</option>{claims.map(c=><option key={c.id} value={c.id}>{c.claimNumber} â€” {c.name}</option>)}</select></label>
                 <label className="drop-zone"><Upload size={25}/><strong>{uploadFile?.name || "Choose a file to upload"}</strong><span>PDF, image or supporting claim document</span><input type="file" required onChange={e=>setUploadFile(e.target.files?.[0] || null)}/></label>
-                <Button kind="primary" icon={Upload} type="submit" disabled={busyAction==="upload" || !claims.length}>{busyAction==="upload"?"Uploading…":"Upload evidence"}</Button>
+                <Button kind="primary" icon={Upload} type="submit" disabled={busyAction==="upload" || !claims.length}>{busyAction==="upload"?"Uploadingâ€¦":"Upload evidence"}</Button>
               </form>
             </section>
             <section className="panel document-guidance reveal"><span className="eyebrow">EVIDENCE WORKFLOW</span><h2>From file to review.</h2>
@@ -644,13 +683,72 @@ function App() {
             <article className="feature-card reveal"><span className="feature-icon"><BrainCircuit/></span><span className="eyebrow">SEMANTIC SEARCH</span><h2>Similar-claim context</h2><p>MiniLM semantic similarity retrieves potentially relevant claims. Similarity is not a fraud probability.</p></article>
             <article className="feature-card reveal"><span className="feature-icon"><Sparkles/></span><span className="eyebrow">AI REVIEWER</span><h2>Investigator assistance</h2><p>Structured context can be summarized to help an investigator understand a claim.</p></article>
           </div>
-          <section className="panel table-panel reveal"><div className="panel-head"><div><span className="eyebrow">SELECT A CLAIM</span><h2>Available investigations</h2></div></div><ClaimTable claims={claims} onOpen={openClaim}/></section>
+          <section className="panel table-panel reveal"><div className="panel-head"><div><span className="eyebrow">SELECT A CLAIM</span><h2>Available investigations</h2></div></div><div className="investigation-list">
+            {claims.map(c => <article className="panel investigation-row" key={c.id}>
+              <div className="investigation-row-main">
+                <strong>{c.claimNumber}</strong>
+                <span>{c.name} ? {pretty(c.type)} ? {money(c.amount)}</span>
+                <small>Assessment: {c.assessment_status || c.assessment_state || (c.risk === "unassessed" ? "Not yet assessed" : "Assessment status not supplied by API")} ? Risk: {pretty(c.risk)}</small>
+              </div>
+              <div className="investigation-row-actions">
+                <Button icon={FileText} onClick={() => openClaim(c)}>Open claim</Button>
+                <Button icon={Gauge} disabled={!!busyAction} onClick={async () => {
+                  setSelected({...c, detailLoading:false});
+                  setBusyAction("assessment-" + c.id);
+                  try {
+                    const result = await apiFetch(`/api/claims/${c.id}/analyze`, {method:"POST"});
+                    setSelected(old => old?.id === c.id ? {...old, analysis:result, riskScore:result.risk_score \u00A9 old.riskScore, risk:result.risk_level \u00A9 old.risk} : old);
+                    notify("Deterministic assessment completed.");
+                    await loadData(true);
+                  } catch (err) {
+                    notify(err.message || "Assessment failed.", "error");
+                  } finally { setBusyAction(""); }
+                }}>Run assessment</Button>
+                <Button icon={Search} disabled={!!busyAction} onClick={async () => {
+                  setSelected({...c, detailLoading:false});
+                  setBusyAction("similarity-" + c.id);
+                  try {
+                    const result = await apiFetch(`/api/semantic/claims/${c.id}/similarity?top_k=5`);
+                    setSelected(old => old?.id === c.id ? {...old, semantic:result, semanticError:null} : old);
+                    notify("Similar-claim context retrieved.");
+                  } catch (err) {
+                    setSelected(old => old?.id === c.id ? {...old, semantic:null, semanticError:err.message || "Semantic search service is unavailable."} : old);
+                    notify(err.message || "Similarity service unavailable.", "error");
+                  } finally { setBusyAction(""); }
+                }}>View similar claims</Button>
+              </div>
+            </article>)}
+            {!claims.length && <Empty title="No claims available" text="Claims will appear here when they are added to your workspace."/>}
+          </div></section>
         </>}
 
         {active === "agent" && <>
           <SectionHeading eyebrow="MOTOR CLAIM INVESTIGATION" title="An assistant for deeper review." description="The investigation agent assembles relevant context for motor claims. It does not make final claim decisions."/>
           <div className="agent-banner reveal"><div className="agent-symbol"><Bot size={30}/></div><div><span className="eyebrow light">CLAIMPILOT INVESTIGATION AGENT</span><h2>Evidence-led investigation, with a human in control.</h2><p>Choose a motor claim from the register to request an investigation summary.</p></div></div>
-          <section className="panel table-panel reveal"><div className="panel-head"><div><span className="eyebrow">MOTOR CLAIMS</span><h2>Eligible investigations</h2></div></div><ClaimTable claims={claims.filter(c=>c.type==="motor")} onOpen={openClaim}/></section>
+          <section className="panel table-panel reveal"><div className="panel-head"><div><span className="eyebrow">MOTOR CLAIMS</span><h2>Eligible investigations</h2></div></div><div className="investigation-list">
+            {claims.filter(c=>c.type==="motor").map(c => <article className="panel investigation-row" key={c.id}>
+              <div className="investigation-row-main">
+                <strong>{c.claimNumber}</strong>
+                <span>{c.name} ? {money(c.amount)}</span>
+                <small>{pretty(c.status)} ? {pretty(c.risk)} risk</small>
+              </div>
+              <div className="investigation-row-actions">
+                <Button icon={FileText} onClick={() => openClaim(c)}>Open claim</Button>
+                <Button icon={Bot} disabled={!!busyAction} onClick={async () => {
+                  setSelected({...c, detailLoading:false});
+                  setBusyAction("agent-" + c.id);
+                  try {
+                    const result = await apiFetch(`/api/agentic/claims/${c.id}/investigate`, {method:"POST"});
+                    setSelected(old => old?.id === c.id ? {...old, agent:result} : old);
+                    notify("Investigation summary generated. Human verification is required.");
+                  } catch (err) {
+                    notify(err.message || "Investigation could not be completed.", "error");
+                  } finally { setBusyAction(""); }
+                }}>Investigate claim</Button>
+              </div>
+            </article>)}
+            {!claims.some(c=>c.type==="motor") && <Empty title="No eligible motor claims" text="Motor claims will appear here when available."/>}
+          </div></section>
         </>}
 
         {active === "analytics" && <>
@@ -664,14 +762,31 @@ function App() {
               {trendData.length ? <div className="chart-area"><ResponsiveContainer width="100%" height="100%"><AreaChart data={trendData}><CartesianGrid stroke="#e9ede5" vertical={false} strokeDasharray="3 5"/><XAxis dataKey="month" tickLine={false} axisLine={false}/><YAxis tickLine={false} axisLine={false}/><Tooltip formatter={v=>money(v)}/><Area dataKey="amount" name="Claim amount" stroke="#b79b60" fill="#eee6d4" strokeWidth={2}/></AreaChart></ResponsiveContainer></div> : <Empty title="Exposure trend unavailable" text="The chart needs claims with recorded dates."/>}
             </section>
           </div>
-          <section className="panel chart-panel reveal"><div className="panel-head"><div><span className="eyebrow">TYPE COMPARISON</span><h2>Motor and health portfolio</h2></div></div><div className="chart-area short"><ResponsiveContainer width="100%" height="100%"><BarChart data={typeData}><CartesianGrid stroke="#e9ede5" vertical={false} strokeDasharray="3 5"/><XAxis dataKey="name" tickLine={false} axisLine={false}/><YAxis tickLine={false} axisLine={false}/><Tooltip formatter={(v,n)=>n==="amount"?money(v):v}/><Legend/><Bar dataKey="claims" name="Claim count" fill="#52775d" radius={[5,5,0,0]}/><Bar dataKey="amount" name="Claimed amount (₹)" fill="#b79b60" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div></section>
+          <div className="overview-grid">
+            <section className="panel chart-panel reveal">
+              <div className="panel-head"><div><span className="eyebrow">TYPE COMPARISON</span><h2>Claim count by insurance type</h2></div></div>
+              <div className="chart-area short"><ResponsiveContainer width="100%" height="100%">
+                <BarChart data={typeData}><CartesianGrid stroke="#e9ede5" vertical={false} strokeDasharray="3 5"/>
+                  <XAxis dataKey="name" tickLine={false} axisLine={false}/><YAxis allowDecimals={false} tickLine={false} axisLine={false}/>
+                  <Tooltip/><Bar dataKey="claims" name="Claims" fill="#52775d" radius={[5,5,0,0]}/>
+                </BarChart></ResponsiveContainer></div>
+            </section>
+            <section className="panel chart-panel reveal">
+              <div className="panel-head"><div><span className="eyebrow">FINANCIAL EXPOSURE</span><h2>Claimed amount by insurance type</h2></div></div>
+              <div className="chart-area short"><ResponsiveContainer width="100%" height="100%">
+                <BarChart data={typeData}><CartesianGrid stroke="#e9ede5" vertical={false} strokeDasharray="3 5"/>
+                  <XAxis dataKey="name" tickLine={false} axisLine={false}/><YAxis tickLine={false} axisLine={false}/>
+                  <Tooltip formatter={v=>money(v)}/><Bar dataKey="amount" name="Claimed amount" fill="#b79b60" radius={[5,5,0,0]}/>
+                </BarChart></ResponsiveContainer></div>
+            </section>
+          </div>
           <p className="data-integrity-note"><AlertCircle size={15}/>These charts describe the records currently available to your account. They are not a substitute for a historical warehouse or a complete actuarial report.</p>
         </>}
 
         {active === "review" && <>
           <SectionHeading eyebrow="HUMAN DECISION WORKSPACE" title="Review with the full picture." description="Open a claim to inspect its risk signals, similar-claim context, documents and AI-generated review."/>
           <div className="review-callout reveal"><UserRound size={22}/><div><strong>Investigator authority stays with the reviewer.</strong><p>ClaimPilot provides decision support. Final outcomes require authorised human assessment.</p></div></div>
-          <section className="panel table-panel reveal"><div className="panel-head"><div><span className="eyebrow">REVIEW QUEUE</span><h2>Claims awaiting attention</h2></div></div><ClaimTable claims={claims.filter(c=>!["completed","approved","processed","closed"].includes(String(c.status).toLowerCase()))} onOpen={openClaim}/></section>
+          <section className="panel table-panel reveal"><div className="panel-head"><div><span className="eyebrow">REVIEW QUEUE</span><h2>Claims awaiting attention</h2></div></div><ClaimTable claims={reviewQueue.map(item => normalizeClaim({ ...item, id: item.claim_id, claim_number: item.claim_number, claimant_name: item.claimant_name, insurance_type: item.insurance_type, claimed_amount: item.claimed_amount, risk_level: item.risk_level, status: item.review_status }))} onOpen={openClaim}/></section>
         </>}
 
         {active === "audit" && <>
@@ -687,36 +802,57 @@ function App() {
         {active === "settings" && <>
           <SectionHeading eyebrow="WORKSPACE PREFERENCES" title="Your account and workspace." description="Review your signed-in account and application behaviour."/>
           <div className="settings-grid">
-            <section className="panel settings-card reveal"><span className="eyebrow">ACCOUNT</span><h2>Profile information</h2><div className="settings-profile"><span className="avatar large">{initials(displayName)}</span><div><strong>{displayName}</strong><small>{user?.email}</small></div></div><div className="setting-line"><span>Authentication provider</span><strong>Supabase</strong></div><div className="setting-line"><span>Account identifier</span><strong className="id-value">{user?.id || "—"}</strong></div><Button kind="secondary" icon={LogOut} onClick={logout}>Sign out</Button></section>
+            <section className="panel settings-card reveal"><span className="eyebrow">ACCOUNT</span><h2>Profile information</h2><div className="settings-profile"><span className="avatar large">{initials(displayName)}</span><div><strong>{displayName}</strong><small>{user?.email}</small></div></div><div className="setting-line"><span>Authentication provider</span><strong>Supabase</strong></div><div className="setting-line"><span>Account identifier</span><strong className="id-value">{user?.id || "â€”"}</strong></div><Button kind="secondary" icon={LogOut} onClick={logout}>Sign out</Button></section>
             <section className="panel settings-card reveal"><span className="eyebrow">DATA & REFRESH</span><h2>Workspace behaviour</h2><div className="setting-line"><span>Automatic refresh</span><strong>Every 30 seconds</strong></div><div className="setting-line"><span>Data source</span><strong>Authenticated API</strong></div><div className="setting-line"><span>Last successful refresh</span><strong>{lastUpdated ? lastUpdated.toLocaleString("en-IN") : "Not yet refreshed"}</strong></div><Button icon={RefreshCw} onClick={()=>loadData(true)}>Refresh workspace data</Button></section>
           </div>
         </>}
       </div>
 
-      <footer className="app-footer"><span>© 2026 ClaimPilot</span><span>EXPLAINABLE INTELLIGENCE <i/> HUMAN-LED DECISIONS</span></footer>
+      <footer className="app-footer"><span>Â© 2026 ClaimPilot</span><span>EXPLAINABLE INTELLIGENCE <i/> HUMAN-LED DECISIONS</span></footer>
     </main>
 
     {selected && <div className="drawer-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}>
       <aside className="claim-drawer">
         <div className="drawer-top"><div><span className="eyebrow">CLAIM RECORD</span><h2>{selected.claimNumber}</h2><p>{selected.name}</p></div><button className="icon-action" onClick={()=>setSelected(null)}><X size={19}/></button></div>
-        {selected.detailLoading ? <div className="inline-loading"><RefreshCw className="spin"/>Loading claim details…</div> : <>
+        {selected.detailLoading ? <div className="inline-loading"><RefreshCw className="spin"/>Loading claim detailsâ€¦</div> : <>
           <div className="drawer-tags"><Status tone={riskColor(selected.risk)}>{selected.risk}</Status><Status>{selected.status}</Status><span className="type-chip">{pretty(selected.type)} insurance</span></div>
           <div className="drawer-amount"><span>CLAIMED AMOUNT</span><strong>{money(selected.amount)}</strong><small>Risk score: {selected.riskScore || "Not available"}</small></div>
-          <div className="detail-grid">{[["Policy number",selected.policyNumber],["Incident date",dateLabel(selected.incident_date)],["Claim type",pretty(selected.type)],["Claim reference",selected.claimNumber]].map(([k,v])=><div key={k}><span>{k}</span><strong>{v || "—"}</strong></div>)}</div>
+          <div className="detail-grid">{[["Policy number",selected.policyNumber],["Incident date",dateLabel(selected.incident_date)],["Claim type",pretty(selected.type)],["Claim reference",selected.claimNumber]].map(([k,v])=><div key={k}><span>{k}</span><strong>{v || "â€”"}</strong></div>)}</div>
           <section className="drawer-section"><h3>Risk assessment</h3>{selected.risk_reasons?.length ? <ul className="reason-list">{selected.risk_reasons.map((r,i)=><li key={i}><AlertTriangle size={14}/>{typeof r==="string"?r:JSON.stringify(r)}</li>)}</ul> : <p>No detailed risk reasons were returned for this claim.</p>}
-            <Button kind="primary" icon={Gauge} disabled={!!busyAction} onClick={analyzeClaim}>{busyAction==="analyze"?"Assessing…":"Run deterministic assessment"}</Button>
+            <Button kind="primary" icon={Gauge} disabled={!!busyAction} onClick={analyzeClaim}>{busyAction==="analyze"?"Assessingâ€¦":"Run deterministic assessment"}</Button>
           </section>
           <section className="drawer-section"><h3>Investigation tools</h3><div className="drawer-tool-buttons">
-            <Button icon={Search} disabled={!!busyAction} onClick={runSimilarity}>{busyAction==="similarity"?"Searching…":"Find similar claims"}</Button>
-            <Button icon={Sparkles} disabled={!!busyAction} onClick={runReview}>{busyAction==="review"?"Generating…":"Generate AI review"}</Button>
-            {selected.type==="motor" && <Button icon={Bot} disabled={!!busyAction} onClick={runAgent}>{busyAction==="agent"?"Investigating…":"Run motor investigation"}</Button>}
+            <Button icon={Search} disabled={!!busyAction} onClick={runSimilarity}>{busyAction==="similarity"?"Searchingâ€¦":"Find similar claims"}</Button>
+            <Button icon={Sparkles} disabled={!!busyAction} onClick={runReview}>{busyAction==="review"?"Generatingâ€¦":"Generate AI review"}</Button>
+            {selected.type==="motor" && <Button icon={Bot} disabled={!!busyAction} onClick={runAgent}>{busyAction==="agent"?"Investigatingâ€¦":"Run motor investigation"}</Button>}
           </div></section>
-          {selected.analysis && <ResultBlock title="Deterministic assessment" data={selected.analysis}/>}
+          {!selected.analysis && <section className="drawer-section">
+            <h3>Deterministic assessment</h3>
+            <p>No assessment has been run in this claim view yet. Run the rule engine to generate an explainable assessment.</p>
+            <Button icon={Gauge} disabled={!!busyAction} onClick={analyzeClaim}>Run deterministic assessment</Button>
+          </section>}
+          {selected.analysis && <ResultBlock title="Completed deterministic assessment" data={selected.analysis}/>}
+          {selected.semanticError && <section className="drawer-section">
+            <h3>Similar-claim search unavailable</h3>
+            <p role="status">The semantic similarity service did not return results. This does not mean that no similar claims exist.</p>
+            <small>{selected.semanticError}</small>
+            <Button icon={Search} disabled={!!busyAction} onClick={runSimilarity}>Retry similarity search</Button>
+          </section>}
           {selected.semantic && <ResultBlock title="Semantic similarity" data={selected.semantic}/>}
           {selected.aiReview && <ResultBlock title="AI reviewer output" data={selected.aiReview}/>}
-          {selected.agent && <ResultBlock title="Agent investigation" data={selected.agent}/>}
+          {selected.agent && <>
+            <section className="drawer-section">
+              <h3>AI-generated investigation suggestions</h3>
+              <p role="note">These findings are machine-generated assistance, not verified facts, a fraud determination, or a claim decision. Verify the supporting evidence and source documents before acting.</p>
+              <div className="principle">
+                <UserRound/>
+                <div><strong>Human decision required</strong><span>The authorised reviewer remains responsible for the final claim outcome.</span></div>
+              </div>
+            </section>
+            <ResultBlock title="Investigation summary and evidence" data={selected.agent}/>
+          </>}
           <section className="drawer-section"><div className="panel-head"><h3>Associated documents</h3><Button icon={Upload} onClick={()=>{setUploadClaimId(String(selected.id));setSelected(null);go("documents");}}>Upload</Button></div>
-            {currentDocs.length ? currentDocs.map((d,i)=><div className="mini-doc" key={d.document_id||i}><FileText size={15}/><span>{d.original_filename||"Claim document"}</span><small>{d.processing_status || "Uploaded"} ? {(d.relevance_status || "review required").replaceAll("_", " ")}</small></div>) : <p>No documents are currently listed for this claim.</p>}
+            {currentDocs.length ? currentDocs.map((d,i)=><div className="mini-doc" key={d.document_id||i}><FileText size={15}/><span>{d.original_filename||"Claim document"}</span><small>{d.processing_status || "Uploaded"} Â· {(d.relevance_status || "review required").replaceAll("_", " ")}</small></div>) : <p>No documents are currently listed for this claim.</p>}
           </section>
                     <HumanReviewPanel
             claim={selected}
@@ -734,12 +870,12 @@ function App() {
         <form className="claim-form" onSubmit={createClaim}>
           <label>Claimant name<input required minLength={2} maxLength={150} value={claimForm.claimant_name} onChange={e=>setClaimForm({...claimForm,claimant_name:e.target.value})} placeholder="Full name"/></label>
           <div className="form-columns"><label>Insurance type<select value={claimForm.insurance_type} onChange={e=>setClaimForm({...claimForm,insurance_type:e.target.value})}><option value="motor">Motor</option><option value="health">Health</option></select></label>
-          <label>Claimed amount (₹)<input type="number" required min="0" step="0.01" value={claimForm.claimed_amount} onChange={e=>setClaimForm({...claimForm,claimed_amount:e.target.value})} placeholder="e.g. 25000"/></label></div>
+          <label>Claimed amount (â‚¹)<input type="number" required min="0" step="0.01" value={claimForm.claimed_amount} onChange={e=>setClaimForm({...claimForm,claimed_amount:e.target.value})} placeholder="e.g. 25000"/></label></div>
           <div className="form-columns"><label>Policy number<input value={claimForm.policy_number} onChange={e=>setClaimForm({...claimForm,policy_number:e.target.value})} placeholder="Optional"/></label>
           <label>Incident date<input type="date" value={claimForm.incident_date} onChange={e=>setClaimForm({...claimForm,incident_date:e.target.value})}/></label></div>
           <label>Claim description<textarea rows={3} value={claimForm.description} onChange={e=>setClaimForm({...claimForm,description:e.target.value})} placeholder="Briefly describe the claim (optional)"/></label>
           <div className="form-hint"><AlertCircle size={14}/>Motor-specific feature data can be added through the supported backend workflow. This form does not fabricate those values.</div>
-          <div className="modal-actions"><Button onClick={()=>setModal("")}>Cancel</Button><Button kind="primary" type="submit" disabled={busyAction==="create"}>{busyAction==="create"?"Creating…":"Create claim"}</Button></div>
+          <div className="modal-actions"><Button onClick={()=>setModal("")}>Cancel</Button><Button kind="primary" type="submit" disabled={busyAction==="create"}>{busyAction==="create"?"Creatingâ€¦":"Create claim"}</Button></div>
         </form>
       </section>
     </div>}
@@ -763,7 +899,7 @@ function InsuranceKnowledge() {
           subtitle: "Protection and long-term financial planning",
           description:
             "Life insurance provides a benefit on death or on specified maturity conditions, depending on the policy. Common products include term insurance, endowment plans, unit-linked policies and annuities.",
-          examples: "Term · Endowment · ULIP · Annuity",
+          examples: "Term Â· Endowment Â· ULIP Â· Annuity",
           url: "https://irdai.gov.in/"
         },
         {
@@ -772,7 +908,7 @@ function InsuranceKnowledge() {
           subtitle: "Protection against non-life risks",
           description:
             "General insurance covers risks such as vehicle damage, third-party liability, property loss, travel disruption, marine risks and commercial liability.",
-          examples: "Motor · Property · Travel · Marine · Liability",
+          examples: "Motor Â· Property Â· Travel Â· Marine Â· Liability",
           url: "https://irdai.gov.in/"
         },
         {
@@ -781,7 +917,7 @@ function InsuranceKnowledge() {
           subtitle: "Medical expense and health-related protection",
           description:
             "Health policies may cover hospitalisation, specified treatments and eligible medical expenses. Products may be individual, family-floater or group policies. Some products reimburse eligible expenses, while others pay a fixed benefit on defined events.",
-          examples: "Individual · Family floater · Group · Critical illness",
+          examples: "Individual Â· Family floater Â· Group Â· Critical illness",
           url: "https://irdai.gov.in/"
         },
         {
@@ -790,7 +926,7 @@ function InsuranceKnowledge() {
           subtitle: "Risk protection for insurance companies",
           description:
             "An insurer may transfer part of its accepted risk to a reinsurer. Reinsurance helps insurers manage large losses, catastrophe exposure and the overall capacity of their portfolios.",
-          examples: "Treaty · Facultative · Proportional · Non-proportional",
+          examples: "Treaty Â· Facultative Â· Proportional Â· Non-proportional",
           url: "https://irdai.gov.in/"
         },
         {
@@ -799,7 +935,7 @@ function InsuranceKnowledge() {
           subtitle: "Cover for specific economic activities",
           description:
             "Specialised insurers support defined areas such as agricultural risks and export credit. These products have their own policy conditions and assessment requirements.",
-          examples: "Crop and agriculture · Export credit",
+          examples: "Crop and agriculture Â· Export credit",
           url: "https://irdai.gov.in/"
         },
         {
@@ -808,7 +944,7 @@ function InsuranceKnowledge() {
           subtitle: "Insurance arranged for a defined group",
           description:
             "Employers, associations and other eligible groups may arrange insurance for members. Coverage, eligibility, exclusions and continuity depend on the group policy and its terms.",
-          examples: "Employee health · Group life · Group personal accident",
+          examples: "Employee health Â· Group life Â· Group personal accident",
           url: "https://irdai.gov.in/"
         }
       ]
@@ -826,7 +962,7 @@ function InsuranceKnowledge() {
           subtitle: "Treatment through a network hospital",
           description:
             "The policyholder seeks eligible treatment at a network hospital. The hospital and insurer or Third Party Administrator coordinate authorisation and settlement, subject to policy terms and applicable limits.",
-          examples: "Network hospital · Pre-authorisation · Policy limits",
+          examples: "Network hospital Â· Pre-authorisation Â· Policy limits",
           url: "https://irdai.gov.in/"
         },
         {
@@ -835,7 +971,7 @@ function InsuranceKnowledge() {
           subtitle: "Eligible expenses claimed after payment",
           description:
             "The insured pays the provider and submits the required bills and records for assessment. The insurer evaluates the claim against the policy terms, exclusions and supporting documentation.",
-          examples: "Bills · Discharge summary · Prescriptions · Receipts",
+          examples: "Bills Â· Discharge summary Â· Prescriptions Â· Receipts",
           url: "https://irdai.gov.in/"
         },
         {
@@ -844,7 +980,7 @@ function InsuranceKnowledge() {
           subtitle: "Damage to the insured vehicle",
           description:
             "An own-damage claim concerns covered loss or damage to the insured vehicle. Assessment may involve policy coverage, inspection, repair estimates, deductibles and applicable exclusions.",
-          examples: "Accident · Theft · Natural events · Repair assessment",
+          examples: "Accident Â· Theft Â· Natural events Â· Repair assessment",
           url: "https://irdai.gov.in/"
         },
         {
@@ -853,7 +989,7 @@ function InsuranceKnowledge() {
           subtitle: "Liability towards another party",
           description:
             "Third-party motor insurance concerns specified legal liabilities arising from the use of a vehicle. The process and forum depend on the nature of the claim and applicable motor vehicle law.",
-          examples: "Third-party property damage · Bodily injury · Legal liability",
+          examples: "Third-party property damage Â· Bodily injury Â· Legal liability",
           url: "https://irdai.gov.in/"
         },
         {
@@ -862,7 +998,7 @@ function InsuranceKnowledge() {
           subtitle: "Two different approaches to payment",
           description:
             "Indemnity policies generally reimburse or settle eligible losses within policy terms. Benefit-based products pay a defined amount when a specified insured event occurs. The actual contract determines the coverage.",
-          examples: "Eligible loss reimbursement · Fixed defined benefit",
+          examples: "Eligible loss reimbursement Â· Fixed defined benefit",
           url: "https://irdai.gov.in/"
         },
         {
@@ -871,7 +1007,7 @@ function InsuranceKnowledge() {
           subtitle: "From notification to settlement",
           description:
             "A typical workflow includes claim intimation, document collection, coverage checks, investigation where necessary, assessment, a reasoned decision and settlement or communication of the outcome.",
-          examples: "Intimation · Verification · Assessment · Decision · Settlement",
+          examples: "Intimation Â· Verification Â· Assessment Â· Decision Â· Settlement",
           url: "https://irdai.gov.in/"
         }
       ]
@@ -889,7 +1025,7 @@ function InsuranceKnowledge() {
           subtitle: "National publicly funded health assurance programme",
           description:
             "PM-JAY provides eligible beneficiaries access to specified secondary and tertiary hospital care through empanelled healthcare providers. Eligibility, package rules and current programme information should be checked through official NHA channels.",
-          examples: "Eligibility · Health benefit packages · Empanelled hospitals",
+          examples: "Eligibility Â· Health benefit packages Â· Empanelled hospitals",
           url: "https://pmjay.gov.in/"
         },
         {
@@ -898,7 +1034,7 @@ function InsuranceKnowledge() {
           subtitle: "National health programme administration",
           description:
             "The National Health Authority is responsible for implementing key national health initiatives, including PM-JAY and the Ayushman Bharat Digital Mission.",
-          examples: "PM-JAY · ABDM · Health programme information",
+          examples: "PM-JAY Â· ABDM Â· Health programme information",
           url: "https://nha.gov.in/"
         },
         {
@@ -907,7 +1043,7 @@ function InsuranceKnowledge() {
           subtitle: "Digital health ecosystem",
           description:
             "ABDM aims to support interoperable digital health infrastructure. Its ecosystem includes ABHA, healthcare professional and facility registries, and mechanisms for exchanging health records with appropriate consent.",
-          examples: "ABHA · HPR · HFR · Digital health records",
+          examples: "ABHA Â· HPR Â· HFR Â· Digital health records",
           url: "https://abdm.gov.in/"
         },
         {
@@ -916,7 +1052,7 @@ function InsuranceKnowledge() {
           subtitle: "Social security and health coverage",
           description:
             "The ESI system provides specified social security benefits to eligible insured employees and their families under the applicable framework. Eligibility and benefits should be checked with ESIC.",
-          examples: "Medical care · Sickness · Maternity · Other statutory benefits",
+          examples: "Medical care Â· Sickness Â· Maternity Â· Other statutory benefits",
           url: "https://www.esic.gov.in/"
         },
         {
@@ -925,7 +1061,7 @@ function InsuranceKnowledge() {
           subtitle: "Healthcare arrangements for eligible beneficiaries",
           description:
             "CGHS provides healthcare facilities to eligible beneficiary categories under its rules and operational arrangements. Check the official portal for current coverage, procedures and facilities.",
-          examples: "Eligibility · Wellness centres · Medical procedures",
+          examples: "Eligibility Â· Wellness centres Â· Medical procedures",
           url: "https://cghs.mohfw.gov.in/"
         },
         {
@@ -934,7 +1070,7 @@ function InsuranceKnowledge() {
           subtitle: "Healthcare programme for eligible ex-servicemen",
           description:
             "ECHS provides healthcare services to eligible ex-servicemen pensioners and their dependants through its designated network and arrangements.",
-          examples: "Eligibility · Polyclinics · Empanelled hospitals",
+          examples: "Eligibility Â· Polyclinics Â· Empanelled hospitals",
           url: "https://www.echs.gov.in/"
         }
       ]
@@ -951,7 +1087,7 @@ function InsuranceKnowledge() {
           title: "Public-sector life insurance",
           subtitle: "Life insurance",
           description:
-            "Life Insurance Corporation of India (LIC) is the public-sector life insurer listed in the IRDAI Annual Report 2024–25 insurer register.",
+            "Life Insurance Corporation of India (LIC) is the public-sector life insurer listed in the IRDAI Annual Report 2024â€“25 insurer register.",
           examples: "Life Insurance Corporation of India",
           url: "https://licindia.in/"
         },
@@ -960,8 +1096,8 @@ function InsuranceKnowledge() {
           title: "Private-sector life insurers",
           subtitle: "Life insurance",
           description:
-            "Examples listed in the IRDAI 2024–25 register include HDFC Life, ICICI Prudential Life, SBI Life, Axis Max Life, Tata AIA Life, Bajaj Allianz Life and PNB MetLife.",
-          examples: "HDFC Life · ICICI Prudential Life · SBI Life · Axis Max Life",
+            "Examples listed in the IRDAI 2024â€“25 register include HDFC Life, ICICI Prudential Life, SBI Life, Axis Max Life, Tata AIA Life, Bajaj Allianz Life and PNB MetLife.",
+          examples: "HDFC Life Â· ICICI Prudential Life Â· SBI Life Â· Axis Max Life",
           url: "https://irdai.gov.in/"
         },
         {
@@ -969,8 +1105,8 @@ function InsuranceKnowledge() {
           title: "Public-sector general insurers",
           subtitle: "General insurance",
           description:
-            "The four public-sector general insurance companies listed in the IRDAI 2024–25 register are National Insurance, New India Assurance, Oriental Insurance and United India Insurance.",
-          examples: "National · New India Assurance · Oriental · United India",
+            "The four public-sector general insurance companies listed in the IRDAI 2024â€“25 register are National Insurance, New India Assurance, Oriental Insurance and United India Insurance.",
+          examples: "National Â· New India Assurance Â· Oriental Â· United India",
           url: "https://www.newindia.co.in/"
         },
         {
@@ -978,8 +1114,8 @@ function InsuranceKnowledge() {
           title: "Private-sector general insurers",
           subtitle: "General insurance",
           description:
-            "Examples in the IRDAI 2024–25 register include ICICI Lombard, HDFC ERGO, Bajaj Allianz General, Tata AIG, SBI General, Go Digit, ACKO and IFFCO Tokio.",
-          examples: "ICICI Lombard · HDFC ERGO · Tata AIG · SBI General",
+            "Examples in the IRDAI 2024â€“25 register include ICICI Lombard, HDFC ERGO, Bajaj Allianz General, Tata AIG, SBI General, Go Digit, ACKO and IFFCO Tokio.",
+          examples: "ICICI Lombard Â· HDFC ERGO Â· Tata AIG Â· SBI General",
           url: "https://irdai.gov.in/"
         },
         {
@@ -987,8 +1123,8 @@ function InsuranceKnowledge() {
           title: "Standalone health insurers",
           subtitle: "Health insurance",
           description:
-            "Examples in the IRDAI 2024–25 register include Star Health, Niva Bupa, Care Health, ManipalCigna, Aditya Birla Health and Narayana Health. Check the current IRDAI register and the insurer's official disclosures for up-to-date status.",
-          examples: "Star Health · Niva Bupa · Care Health · ManipalCigna",
+            "Examples in the IRDAI 2024â€“25 register include Star Health, Niva Bupa, Care Health, ManipalCigna, Aditya Birla Health and Narayana Health. Check the current IRDAI register and the insurer's official disclosures for up-to-date status.",
+          examples: "Star Health Â· Niva Bupa Â· Care Health Â· ManipalCigna",
           url: "https://irdai.gov.in/"
         },
         {
@@ -997,7 +1133,7 @@ function InsuranceKnowledge() {
           subtitle: "Specialised and risk-transfer markets",
           description:
             "The IRDAI register also includes specialised insurers such as ECGC and Agriculture Insurance Company of India, as well as reinsurers that support risk transfer across the insurance industry.",
-          examples: "ECGC · Agriculture Insurance Company of India · GIC Re",
+          examples: "ECGC Â· Agriculture Insurance Company of India Â· GIC Re",
           url: "https://www.gicre.in/"
         }
       ]
@@ -1015,7 +1151,7 @@ function InsuranceKnowledge() {
           subtitle: "Central Bureau of Health Intelligence",
           description:
             "The National Health Profile brings together information on demographics, socio-economic conditions, disease morbidity and mortality, healthcare finance, health infrastructure and health-sector human resources.",
-          examples: "Demography · Disease profile · Health finance · Infrastructure",
+          examples: "Demography Â· Disease profile Â· Health finance Â· Infrastructure",
           url: "https://cbhidghs.mohfw.gov.in/publications/national-health-profile"
         },
         {
@@ -1024,7 +1160,7 @@ function InsuranceKnowledge() {
           subtitle: "Ministry of Health and Family Welfare",
           description:
             "MoHFW statistical publications compile health and family welfare indicators from sources including the Sample Registration System, NFHS, HMIS and other official programmes. Check the reference period before comparing figures.",
-          examples: "Population · Health indicators · Health programmes · Financing",
+          examples: "Population Â· Health indicators Â· Health programmes Â· Financing",
           url: "https://www.mohfw.gov.in/"
         },
         {
@@ -1033,7 +1169,7 @@ function InsuranceKnowledge() {
           subtitle: "Population and household health surveys",
           description:
             "NFHS provides survey-based information on population, maternal and child health, nutrition, fertility, family planning and related indicators. Survey findings describe populations, not individual claimants.",
-          examples: "Maternal health · Child health · Nutrition · Household indicators",
+          examples: "Maternal health Â· Child health Â· Nutrition Â· Household indicators",
           url: "https://rchiips.org/nfhs/"
         },
         {
@@ -1042,7 +1178,7 @@ function InsuranceKnowledge() {
           subtitle: "Administrative health programme information",
           description:
             "HMIS provides health-service and programme monitoring information reported through the public health system. Understand its reporting coverage, definitions and time period before using the data.",
-          examples: "Service delivery · Facility reporting · Programme monitoring",
+          examples: "Service delivery Â· Facility reporting Â· Programme monitoring",
           url: "https://hmis.mohfw.gov.in/"
         },
         {
@@ -1051,7 +1187,7 @@ function InsuranceKnowledge() {
           subtitle: "Official statistical datasets",
           description:
             "The Ministry of Statistics and Programme Implementation's eSankhyiki platform provides access to official statistical products and datasets, including household surveys relevant to health and medical expenditure.",
-          examples: "NSS · Household surveys · Medical expenditure · Data catalogues",
+          examples: "NSS Â· Household surveys Â· Medical expenditure Â· Data catalogues",
           url: "https://esankhyiki.mospi.gov.in/"
         },
         {
@@ -1060,7 +1196,7 @@ function InsuranceKnowledge() {
           subtitle: "International public-health reference",
           description:
             "WHO provides international health statistics, technical publications, disease classifications and public-health guidance. National and international indicators may use different definitions and reference periods.",
-          examples: "Global Health Observatory · ICD · Technical guidance",
+          examples: "Global Health Observatory Â· ICD Â· Technical guidance",
           url: "https://www.who.int/data"
         }
       ]
@@ -1078,7 +1214,7 @@ function InsuranceKnowledge() {
           subtitle: "Insurance regulator",
           description:
             "IRDAI is the statutory regulator for India's insurance sector. Its website provides regulatory updates, circulars, policyholder information and access to official insurance-sector resources.",
-          examples: "Regulations · Circulars · Policyholder protection",
+          examples: "Regulations Â· Circulars Â· Policyholder protection",
           url: "https://irdai.gov.in/"
         },
         {
@@ -1087,7 +1223,7 @@ function InsuranceKnowledge() {
           subtitle: "IRDAI grievance management system",
           description:
             "Policyholders can use Bima Bharosa to register and track insurance grievances. IRDAI guidance describes approaching the insurer's grievance officer first and using the available escalation channels if the issue remains unresolved.",
-          examples: "Register grievance · Track complaint · Escalation",
+          examples: "Register grievance Â· Track complaint Â· Escalation",
           url: "https://bimabharosa.irdai.gov.in/"
         },
         {
@@ -1096,7 +1232,7 @@ function InsuranceKnowledge() {
           subtitle: "Insurance dispute redressal",
           description:
             "The Insurance Ombudsman mechanism provides a channel for eligible policyholder complaints under the applicable rules. Check jurisdiction, eligibility and the current procedure before filing.",
-          examples: "Complaint procedure · Ombudsman centres · Decisions",
+          examples: "Complaint procedure Â· Ombudsman centres Â· Decisions",
           url: "https://www.cioins.co.in/"
         },
         {
@@ -1105,7 +1241,7 @@ function InsuranceKnowledge() {
           subtitle: "Understand the actual insurance contract",
           description:
             "The policy schedule, wording, endorsements, exclusions, waiting periods, deductibles and claim documents are central to understanding coverage. Marketing summaries should not replace the actual contract.",
-          examples: "Policy wording · Schedule · Exclusions · Endorsements",
+          examples: "Policy wording Â· Schedule Â· Exclusions Â· Endorsements",
           url: "https://irdai.gov.in/"
         }
       ]
@@ -1158,7 +1294,7 @@ function InsuranceKnowledge() {
           <strong>Start with official sources, then verify the policy.</strong>
           <p>
             The insurer examples and market counts below are based on the
-            IRDAI Annual Report 2024–25 register dated 31 March 2025.
+            IRDAI Annual Report 2024â€“25 register dated 31 March 2025.
             They are a dated reference, not a live insurer-registration feed.
           </p>
         </div>
@@ -1182,7 +1318,7 @@ function InsuranceKnowledge() {
                   <p>{section.description}</p>
                 </div>
                 <span className="ecosystem-toggle-icon">
-                  {isOpen ? "Ã¢Ë†â€™" : "+"}
+                  {isOpen ? "ÃƒÂ¢Ã‹â€ Ã¢â‚¬â„¢" : "+"}
                 </span>
               </button>
 

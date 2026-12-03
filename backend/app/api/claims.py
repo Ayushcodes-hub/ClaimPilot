@@ -177,13 +177,17 @@ def list_claims(
 
         query = query.filter(Claim.risk_level == risk_level)
 
-    return (
+    total = query.count()
+    items = (
         query
         .order_by(Claim.id.desc())
         .offset(offset)
         .limit(limit)
         .all()
     )
+
+
+    return items
 
 
 @router.get("/{claim_id}")

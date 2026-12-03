@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import tempfile
 import uuid
 import zipfile
@@ -12,6 +12,7 @@ from fastapi import (
     HTTPException,
     Depends,
     Form,
+    Query,
 )
 
 from sqlalchemy.orm import Session
@@ -123,6 +124,33 @@ def document_response(document):
         ),
         "document": document.extraction_result,
         "human_verification_required": True,
+    }
+
+
+@router.get("/")
+def list_all_documents(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_user_db),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    query = db.query(Document).filter(
+        Document.owner_id == current_user.id
+    )
+    total = query.count()
+    items = (
+        query
+        .order_by(Document.created_at.desc(), Document.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+    return {
+        "documents": [document_response(item) for item in items],
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "has_more": offset + len(items) < total,
     }
 
 
