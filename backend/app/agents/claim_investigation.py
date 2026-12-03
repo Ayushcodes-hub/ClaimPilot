@@ -315,8 +315,24 @@ def run_investigation(claim, claim_data, candidates, documents, db, owner_id):
             state["results"][name] = {"status": "completed", "result": output}
             trace.append({"agent": name, "status": "completed"})
         except Exception as error:
-            state["results"][name] = {"status": "unavailable", "error": type(error).__name__}
-            trace.append({"agent": name, "status": "unavailable", "error": type(error).__name__})
+            error_message = str(error) or "No error message provided."
+            if settings.GROQ_API_KEY:
+                error_message = error_message.replace(
+                    settings.GROQ_API_KEY, "[REDACTED]"
+                )
+            error_message = error_message[:500]
+
+            state["results"][name] = {
+                "status": "unavailable",
+                "error": type(error).__name__,
+                "message": error_message,
+            }
+            trace.append({
+                "agent": name,
+                "status": "unavailable",
+                "error": type(error).__name__,
+                "message": error_message,
+            })
         state["completed"].append(name)
         executed.add(name)
 

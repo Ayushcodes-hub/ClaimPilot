@@ -107,6 +107,7 @@ def init_db():
     # Import models before create_all so their tables are registered.
     from backend.app.models.claim import Claim
     from backend.app.models.document import Document
+    from backend.app.models.human_review import HumanReview
 
     Base.metadata.create_all(bind=engine)
 

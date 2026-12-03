@@ -15,6 +15,7 @@ import {
   Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
 import { apiFetch } from "./lib/api";
+import HumanReviewPanel from "./HumanReviewPanel";
 import { supabase } from "./lib/supabase";
 import "./App.css";
 import DiscoverClaimPilot from "./DiscoverClaimPilot";
@@ -188,7 +189,7 @@ function AuthScreen({ onDiscover }) {
     </section>
     <section className="auth-form-side">
       <div className="auth-form-box" id="auth-form">
-        <button type="button" onClick={onDiscover} style={{border:0,background:"transparent",padding:0,marginBottom:24,color:"#456b50",cursor:"pointer",fontWeight:600}}>← Back to Discover</button>
+        <button type="button" onClick={onDiscover} style={{border:0,background:"transparent",padding:0,marginBottom:24,color:"#456b50",cursor:"pointer",fontWeight:600}}>â† Back to Discover</button>
         <span className="eyebrow">YOUR WORKSPACE AWAITS</span>
         <h2>{mode === "login" ? "Welcome back." : "Create your account."}</h2>
         <p className="auth-description">{mode === "login" ? "Sign in to continue your investigations." : "Set up your ClaimPilot workspace access."}</p>
@@ -717,6 +718,12 @@ function App() {
           <section className="drawer-section"><div className="panel-head"><h3>Associated documents</h3><Button icon={Upload} onClick={()=>{setUploadClaimId(String(selected.id));setSelected(null);go("documents");}}>Upload</Button></div>
             {currentDocs.length ? currentDocs.map((d,i)=><div className="mini-doc" key={d.document_id||i}><FileText size={15}/><span>{d.original_filename||"Claim document"}</span><small>{d.processing_status || "Uploaded"} ? {(d.relevance_status || "review required").replaceAll("_", " ")}</small></div>) : <p>No documents are currently listed for this claim.</p>}
           </section>
+                    <HumanReviewPanel
+            claim={selected}
+            notify={notify}
+            record={record}
+            currentUser={displayName}
+          />
           <div className="human-note"><ShieldCheck size={17}/><span>All AI and model outputs are advisory. Final claim decisions remain with authorised human investigators.</span></div>
         </>}
       </aside>
@@ -1175,7 +1182,7 @@ function InsuranceKnowledge() {
                   <p>{section.description}</p>
                 </div>
                 <span className="ecosystem-toggle-icon">
-                  {isOpen ? "âˆ’" : "+"}
+                  {isOpen ? "Ã¢Ë†â€™" : "+"}
                 </span>
               </button>
 
@@ -1238,8 +1245,109 @@ function InsuranceKnowledge() {
   );
 }
 
+function formatResultKey(key) {
+  return String(key)
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, character => character.toUpperCase());
+}
+
+function ReadableValue({ value }) {
+  if (value === null || value === undefined) {
+    return <span className="result-empty">Not available</span>;
+  }
+
+  if (typeof value === "boolean") {
+    return (
+      <span className={`result-boolean ${value ? "positive" : "negative"}`}>
+        {value ? "Yes" : "No"}
+      </span>
+    );
+  }
+
+  if (typeof value === "number") {
+    return <span className="result-number">{value.toLocaleString("en-IN")}</span>;
+  }
+
+  if (typeof value === "string") {
+    return <span className="result-text">{value || "Not available"}</span>;
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      return <span className="result-empty">No items available</span>;
+    }
+
+    return (
+      <div className="result-array">
+        {value.map((item, index) => (
+          <div className="result-array-item" key={index}>
+            <span className="result-array-index">{index + 1}</span>
+            <div className="result-array-content">
+              <ReadableValue value={item} />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (typeof value === "object") {
+    const entries = Object.entries(value);
+
+    if (entries.length === 0) {
+      return <span className="result-empty">No details available</span>;
+    }
+
+    return (
+      <div className="result-object">
+        {entries.map(([key, item]) => (
+          <div className="result-field" key={key}>
+            <div className="result-field-label">
+              {formatResultKey(key)}
+            </div>
+            <div className="result-field-value">
+              <ReadableValue value={item} />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return <span className="result-text">{String(value)}</span>;
+}
+
 function ResultBlock({ title, data }) {
-  return <section className="drawer-section result-block"><h3>{title}</h3><pre>{JSON.stringify(data, null, 2)}</pre></section>;
+  if (data === null || data === undefined) {
+    return null;
+  }
+
+  return (
+    <section className="drawer-section result-block">
+      <div className="result-block-heading">
+        <div>
+          <span className="result-eyebrow">INTELLIGENCE REPORT</span>
+          <h3>{title}</h3>
+        </div>
+        <span className="result-live-indicator">
+          <span />
+          Analysis
+        </span>
+      </div>
+
+      <div className="result-readable-content">
+        <ReadableValue value={data} />
+      </div>
+
+      <details className="result-raw-details">
+        <summary>View technical JSON response</summary>
+        <pre>{JSON.stringify(data, null, 2)}</pre>
+      </details>
+    </section>
+  );
 }
 
 function ScaleIcon(props) { return <Shield {...props}/>; }
