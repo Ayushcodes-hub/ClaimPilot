@@ -146,24 +146,49 @@ def ai_claim_review(
         .all()
     )
 
-    try:
+    similar_claims = []
+    semantic_status = "unavailable"
+    semantic_error = None
 
+    try:
         similar_claims = find_similar_claims(
             source_claim=claim,
             candidate_claims=candidates,
             top_k=5
         )
+        semantic_status = "completed"
+    except Exception as error:
+        semantic_error = type(error).__name__
 
+    structured_model_analysis = None
+    structured_model_status = "unavailable"
+    structured_model_error = None
+
+    try:
         structured_model_analysis = predict_claim(
             claim.insurance_type,
             claim.motor_details
         )
+        structured_model_status = "completed"
+    except Exception as error:
+        structured_model_error = type(error).__name__
 
+    try:
         ai_result = review_claim(
             claim=claim_data,
             risk_assessment=risk_assessment,
             similar_claims=similar_claims,
-            structured_model_analysis=structured_model_analysis
+            structured_model_analysis=structured_model_analysis,
+            investigation_context={
+                "semantic_analysis": {
+                    "status": semantic_status,
+                    "error": semantic_error,
+                },
+                "structured_model_analysis": {
+                    "status": structured_model_status,
+                    "error": structured_model_error,
+                },
+            },
         )
 
     except RuntimeError as error:
@@ -192,12 +217,16 @@ def ai_claim_review(
         "rule_based_assessment": risk_assessment,
 
         "semantic_analysis": {
-            "matches_found": len(similar_claims),
-            "matches": similar_claims,
+            "status": semantic_status,
+            "matches_found": len(similar_claims) if semantic_status == "completed" else None,
+            "matches": similar_claims if semantic_status == "completed" else None,
+            "unavailable_reason": semantic_error,
             "is_fraud_probability": False
         },
 
         "structured_model_analysis": structured_model_analysis,
+        "structured_model_status": structured_model_status,
+        "structured_model_unavailable_reason": structured_model_error,
 
         "ai_review": ai_result,
 

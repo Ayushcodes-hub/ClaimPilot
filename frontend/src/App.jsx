@@ -84,7 +84,7 @@ const normalizeClaim = c => ({
   type: c.insurance_type || c.type || "unknown",
   amount: Number(c.claimed_amount || c.amount || 0),
   risk: String(c.risk_level || c.risk || "unassessed").toLowerCase(),
-  riskScore: Number(c.risk_score \u00A9 c.riskScore \u00A9 0),
+  riskScore: Number(c.risk_score ?? c.riskScore ?? 0),
   status: c.status || "submitted",
   date: c.created_at || c.incident_date || c.date,
   policyNumber: c.policy_number || "â€”"
@@ -427,7 +427,7 @@ function App() {
     setBusyAction("analyze");
     try {
       const result = await apiFetch(`/api/claims/${selected.id}/analyze`, { method: "POST" });
-      setSelected(old => ({ ...old, analysis: result, risk_score: result.risk_score \u00A9 old.risk_score, risk_level: result.risk_level \u00A9 old.risk_level }));
+      setSelected(old => ({ ...old, analysis: result, risk_score: result.risk_score ?? old.risk_score, risk_level: result.risk_level ?? old.risk_level }));
       record("Rule assessment completed", selected.claimNumber);
       notify("Deterministic assessment completed.");
       await loadData(true);
@@ -697,7 +697,7 @@ function App() {
                   setBusyAction("assessment-" + c.id);
                   try {
                     const result = await apiFetch(`/api/claims/${c.id}/analyze`, {method:"POST"});
-                    setSelected(old => old?.id === c.id ? {...old, analysis:result, riskScore:result.risk_score \u00A9 old.riskScore, risk:result.risk_level \u00A9 old.risk} : old);
+                    setSelected(old => old?.id === c.id ? {...old, analysis:result, riskScore:result.risk_score ?? old.riskScore, risk:result.risk_level ?? old.risk} : old);
                     notify("Deterministic assessment completed.");
                     await loadData(true);
                   } catch (err) {

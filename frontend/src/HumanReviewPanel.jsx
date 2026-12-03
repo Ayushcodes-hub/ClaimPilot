@@ -187,7 +187,7 @@ export default function HumanReviewPanel({
     "Not provided";
 
   const claimAmount =
-    claim?.claimed_amount \u00A9
+    claim?.claimed_amount ??
     claim?.amount;
 
   const claimRisk =

@@ -353,7 +353,11 @@ def run_investigation(claim, claim_data, candidates, documents, db, owner_id):
 
     state["planner_observations"] = []
     termination = "step_limit"
-    planner_mode = "groq_dynamic_with_deterministic_fallback"
+    planner_mode = (
+        "groq_dynamic_with_deterministic_fallback"
+        if state["groq_enabled"]
+        else "deterministic_only_no_groq_key"
+    )
 
     # Risk assessment is mandatory and always runs first.
     from backend.app.intelligence.risk.engine import assess_claim
@@ -486,11 +490,18 @@ def run_investigation(claim, claim_data, candidates, documents, db, owner_id):
 
     results = state["results"]
     risk = results.get("Risk Agent", {})
+    report_result = results.get(REPORT_AGENT, {})
+    workflow_complete = (
+        risk.get("status") == "completed"
+        and all(item["status"] == "completed" for item in trace)
+        and (
+            not state["groq_enabled"]
+            or report_result.get("status") == "completed"
+        )
+    )
     return {
-        "success": risk.get("status") == "completed",
-        "status": "completed" if risk.get("status") == "completed" and all(
-            item["status"] == "completed" for item in trace
-        ) else "partial",
+        "success": workflow_complete,
+        "status": "completed" if workflow_complete else "partial",
         "investigation_type": "agentic_motor_claim_investigation",
         "claim_id": claim.id,
         "claim_number": claim.claim_number,
