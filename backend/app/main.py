@@ -1,4 +1,4 @@
-from contextlib import asynccontextmanager
+﻿from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,6 +21,7 @@ from backend.app.api.ai import router as ai_router
 from backend.app.api.semantic import router as semantic_router
 from backend.app.api.agentic import router as agentic_router
 from backend.app.api.reviews import router as reviews_router
+from backend.app.api.copilot import router as copilot_router
 
 
 @asynccontextmanager
@@ -54,6 +55,7 @@ app.include_router(ai_router)
 app.include_router(semantic_router)
 app.include_router(agentic_router)
 app.include_router(reviews_router)
+app.include_router(copilot_router)
 
 
 @app.get("/")
@@ -160,3 +162,4 @@ def dashboard(
         "processed_claims": processed,
         "total_claim_value": float(total_value),
     }
+

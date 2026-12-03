@@ -1420,3 +1420,28 @@ a{color:inherit;text-decoration:none}
     flex: 1 1 140px;
   }
 }
+
+
+.principle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.principle > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.principle strong {
+  display: block;
+}
+
+.principle span {
+  display: block;
+}
+
+.principle + .principle {
+  margin-top: 16px;
+}
